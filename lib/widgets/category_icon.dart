@@ -13,7 +13,8 @@ IconData categoryIcon(String name) {
   if (has(['tas', 'bag', 'aksesoris', 'accessor'])) {
     return Icons.shopping_bag_outlined;
   }
-  if (has(['hijab', 'kerudung', 'scarf', 'pashmina', 'jilbab'])) {
+  if (has(['hijab', 'kerudung', 'scarf', 'pashmina', 'jilbab', 'bergo',
+      'khimar', 'instan'])) {
     return Icons.face_retouching_natural_outlined;
   }
   if (has(['set', 'setelan', 'one set'])) return Icons.style_outlined;

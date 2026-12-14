@@ -36,13 +36,16 @@ lib/
 Belum ada folder platform (`android/`, `ios/`, dst.) — hasilkan dengan `flutter create .` sekali di root ini:
 
 ```bash
-cd flutter_app
 flutter create .                # generate platform folders in-place
 flutter pub get
-flutter run --dart-define=API_BASE_URL=https://ansthelabel.test
+flutter run                     # memakai server production https://ansthelabel.my.id
 ```
 
-Ganti `API_BASE_URL` ke domain server Laravel-mu (lokal atau production). Default: `https://ansthelabel.test`.
+Secara default aplikasi terhubung ke server production `https://ansthelabel.my.id`. Untuk memakai server lain (misalnya Laravel lokal), tambahkan `API_BASE_URL` saat menjalankan:
+
+```bash
+flutter run --dart-define=API_BASE_URL=http://localhost:8000
+```
 
 ### Konfigurasi API
 

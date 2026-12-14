@@ -222,8 +222,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     const SizedBox(height: 18),
                   ],
                   if (product.sizes.isNotEmpty) ...[
-                    _sectionLabel('Ukuran',
-                        trailing: _selectedSize?.description ?? ''),
+                    _sectionLabel('Ukuran'),
                     const SizedBox(height: 10),
                     Wrap(
                       spacing: 10,
@@ -238,6 +237,18 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                           )
                           .toList(),
                     ),
+                    if ((_selectedSize?.description ?? '').isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 10),
+                        child: Text(
+                          _selectedSize!.description!,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            height: 1.5,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ),
                     const SizedBox(height: 18),
                   ],
                   _sectionLabel('Jumlah'),
@@ -330,10 +341,16 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
             color: AppColors.textPrimary,
           ),
         ),
-        const Spacer(),
-        Text(
-          trailing,
-          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text(
+            trailing,
+            textAlign: TextAlign.end,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style:
+                const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+          ),
         ),
       ],
     );

@@ -303,7 +303,7 @@ class _SearchRow extends StatelessWidget {
                   SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      'Cari dress, blouse, outer...',
+                      'Cari scarf, pashmina, outer...',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(

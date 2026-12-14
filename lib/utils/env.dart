@@ -1,10 +1,10 @@
 /// Base URL for the AnstheLabel Laravel API.
 ///
 /// Override at build time:
-///   flutter run --dart-define=API_BASE_URL=https://your-domain.tld
+///   flutter run --dart-define=API_BASE_URL=http://localhost:8000
 const String kApiBaseUrl = String.fromEnvironment(
   'API_BASE_URL',
-  defaultValue: 'https://ansthelabel.test',
+  defaultValue: 'https://ansthelabel.my.id',
 );
 
 /// Full API prefix. All endpoints live under /api/v1.
