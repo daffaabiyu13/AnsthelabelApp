@@ -18,10 +18,9 @@ class CartScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
       appBar: AppBar(
         automaticallyImplyLeading: !embedded,
-        title: const Text('KERANJANG'),
+        title: const Text('Keranjang'),
       ),
       body: Consumer<CartProvider>(
         builder: (context, cart, _) {
@@ -43,9 +42,9 @@ class CartScreen extends StatelessWidget {
             children: [
               Expanded(
                 child: ListView.separated(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
                   itemCount: cart.items.length,
-                  separatorBuilder: (_, __) => const Divider(height: 20),
+                  separatorBuilder: (_, __) => const SizedBox(height: 12),
                   itemBuilder: (_, i) => _CartRow(item: cart.items[i]),
                 ),
               ),
@@ -59,10 +58,13 @@ class CartScreen extends StatelessWidget {
 
   Widget _buildFooter(BuildContext context, CartProvider cart) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
-      decoration: const BoxDecoration(
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
+      decoration: BoxDecoration(
         color: Colors.white,
-        border: Border(top: BorderSide(color: AppColors.divider)),
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(AppRadius.lg),
+        ),
+        boxShadow: AppColors.softShadow,
       ),
       child: SafeArea(
         top: false,
@@ -74,8 +76,7 @@ class CartScreen extends StatelessWidget {
                 const Text('Subtotal',
                     style: TextStyle(
                         color: AppColors.textSecondary,
-                        fontSize: 12,
-                        letterSpacing: 1)),
+                        fontSize: 12)),
                 Text(
                   formatIdr(cart.subtotal),
                   style: const TextStyle(
@@ -122,19 +123,29 @@ class _CartRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cart = context.read<CartProvider>();
-    return Row(
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+      ),
+      child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SizedBox(
+        ClipRRect(
+          borderRadius: BorderRadius.circular(AppRadius.sm),
+          child: SizedBox(
           width: 88,
           height: 112,
           child: item.photoUrl != null
               ? CachedNetworkImage(
                   imageUrl: item.photoUrl!,
                   fit: BoxFit.cover,
-                  errorWidget: (_, __, ___) => Container(color: AppColors.blush),
+                  errorWidget: (_, __, ___) =>
+                      Container(color: AppColors.photoBg),
                 )
-              : Container(color: AppColors.blush),
+              : Container(color: AppColors.photoBg),
+          ),
         ),
         const SizedBox(width: 14),
         Expanded(
@@ -208,6 +219,7 @@ class _CartRow extends StatelessWidget {
           ),
         ),
       ],
+      ),
     );
   }
 }

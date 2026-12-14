@@ -132,7 +132,7 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.scaffold,
-      appBar: AppBar(title: const Text('DETAIL PESANAN')),
+      appBar: AppBar(title: const Text('Detail Pesanan')),
       body: _loading
           ? const BrandLoader(label: 'Memuat detail...')
           : _error != null
@@ -434,6 +434,7 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
         color: color.withValues(alpha: .1),
+        borderRadius: BorderRadius.circular(AppRadius.pill),
         border: Border.all(color: color),
       ),
       child: Text(
@@ -462,6 +463,7 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: AppColors.border),
       ),
       child: Column(

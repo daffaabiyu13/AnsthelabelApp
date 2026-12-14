@@ -48,19 +48,23 @@ class _BottomBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final cartCount = context.select<CartProvider, int>((c) => c.itemCount);
 
-    return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(top: BorderSide(color: AppColors.divider)),
-      ),
+    return ColoredBox(
+      color: AppColors.scaffold,
       child: SafeArea(
         top: false,
-        child: SizedBox(
-          height: 62,
+        child: Container(
+          margin: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+          height: 66,
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(AppRadius.lg),
+            boxShadow: AppColors.softShadow,
+          ),
           child: Row(
             children: [
-              _item(Icons.home_outlined, Icons.home, 'Home', 0),
-              _item(Icons.grid_view_outlined, Icons.grid_view, 'Katalog', 1),
+              _item(Icons.home_outlined, Icons.home_rounded, 'Home', 0),
+              _item(Icons.grid_view_outlined, Icons.grid_view_rounded,
+                  'Katalog', 1),
               _item(
                 Icons.shopping_bag_outlined,
                 Icons.shopping_bag,
@@ -83,6 +87,7 @@ class _BottomBar extends StatelessWidget {
     return Expanded(
       child: InkWell(
         onTap: () => onChanged(i),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -91,8 +96,8 @@ class _BottomBar extends StatelessWidget {
               children: [
                 Icon(
                   active ? iconActive : icon,
-                  size: 22,
-                  color: active ? AppColors.primary : AppColors.textSecondary,
+                  size: 24,
+                  color: active ? AppColors.primary : AppColors.textMuted,
                 ),
                 if (badge > 0)
                   Positioned(
@@ -101,9 +106,10 @@ class _BottomBar extends StatelessWidget {
                     child: Container(
                       padding: const EdgeInsets.symmetric(
                           horizontal: 5, vertical: 1),
-                      decoration: const BoxDecoration(
-                        color: AppColors.primary,
-                        shape: BoxShape.circle,
+                      decoration: BoxDecoration(
+                        color: AppColors.accent,
+                        borderRadius: BorderRadius.circular(AppRadius.pill),
+                        border: Border.all(color: Colors.white, width: 1.5),
                       ),
                       constraints:
                           const BoxConstraints(minWidth: 16, minHeight: 16),
@@ -126,7 +132,7 @@ class _BottomBar extends StatelessWidget {
               style: TextStyle(
                 fontSize: 10,
                 fontWeight: active ? FontWeight.w700 : FontWeight.w500,
-                color: active ? AppColors.primary : AppColors.textSecondary,
+                color: active ? AppColors.primary : AppColors.textMuted,
               ),
             ),
           ],

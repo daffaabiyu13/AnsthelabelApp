@@ -20,6 +20,8 @@ class QuantitySelector extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(AppRadius.pill),
         border: Border.all(color: AppColors.border),
       ),
       child: Row(
@@ -50,6 +52,7 @@ class QuantitySelector extends StatelessWidget {
   Widget _button(IconData icon, VoidCallback onTap, bool enabled) {
     return InkWell(
       onTap: enabled ? onTap : null,
+      customBorder: const CircleBorder(),
       child: SizedBox(
         width: 36,
         height: 36,

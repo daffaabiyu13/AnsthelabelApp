@@ -74,7 +74,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     }
   }
 
-  void _addToCart() {
+  /// Adds the current selection to the cart. With [checkoutNext] the cart
+  /// opens right away so the customer can go straight to checkout.
+  void _addToCart({bool checkoutNext = false}) {
     if (_product == null) return;
     if (_selectedColor == null || _selectedSize == null) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -90,70 +92,55 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
             quantity: _quantity,
           ),
         );
+    if (checkoutNext) {
+      _openCart();
+      return;
+    }
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text('${_product!.name} ditambahkan ke keranjang.'),
         action: SnackBarAction(
           label: 'LIHAT',
           textColor: Colors.white,
-          onPressed: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const CartScreen()),
-            );
-          },
+          onPressed: _openCart,
         ),
       ),
     );
   }
 
+  void _openCart() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const CartScreen()),
+    );
+  }
+
+  void _showPhoto(int i) {
+    _pageController.animateToPage(
+      i,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeOut,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final count = context.select<CartProvider, int>((c) => c.itemCount);
     return Scaffold(
-      backgroundColor: Colors.white,
       appBar: AppBar(
-        title: const Text('DETAIL PRODUK'),
+        title: const Text('Detail Produk'),
         actions: [
-          Consumer<CartProvider>(
-            builder: (_, cart, __) => Stack(
-              alignment: Alignment.center,
-              children: [
-                IconButton(
-                  icon: const Icon(Icons.shopping_bag_outlined),
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const CartScreen()),
-                    );
-                  },
-                ),
-                if (cart.itemCount > 0)
-                  Positioned(
-                    top: 10,
-                    right: 8,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 4, vertical: 1),
-                      decoration: const BoxDecoration(
-                        color: AppColors.primary,
-                        shape: BoxShape.circle,
-                      ),
-                      constraints:
-                          const BoxConstraints(minWidth: 16, minHeight: 16),
-                      child: Text(
-                        '${cart.itemCount}',
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 9,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
+          IconButton(
+            tooltip: 'Keranjang',
+            onPressed: _openCart,
+            icon: Badge(
+              isLabelVisible: count > 0,
+              backgroundColor: AppColors.accent,
+              label: Text('$count'),
+              child: const Icon(Icons.shopping_bag_outlined),
             ),
           ),
+          const SizedBox(width: 8),
         ],
       ),
       body: _loading
@@ -168,140 +155,163 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   Widget _buildContent() {
     final product = _product!;
     return ListView(
-      padding: EdgeInsets.zero,
+      padding: const EdgeInsets.only(bottom: 24),
       children: [
         _buildGallery(product),
+        _buildThumbnails(product),
         Padding(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (product.category.name != null)
-                Text(
-                  product.category.name!.toUpperCase(),
-                  style: const TextStyle(
-                    fontSize: 11,
-                    letterSpacing: 2,
-                    color: AppColors.textMuted,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          product.name,
+                          style: const TextStyle(
+                            fontSize: 21,
+                            height: 1.2,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                        if (product.category.name != null) ...[
+                          const SizedBox(height: 4),
+                          Text(
+                            product.category.name!,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: AppColors.textMuted,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
                   ),
-                ),
-              const SizedBox(height: 6),
-              Text(
-                product.name,
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textPrimary,
-                ),
+                  const SizedBox(width: 12),
+                  _buildPrice(product),
+                ],
               ),
               const SizedBox(height: 12),
-              _buildPrice(product),
-              const SizedBox(height: 20),
-              Row(
+              _StockBadge(stock: product.stock),
+              const SizedBox(height: 18),
+              _Panel(
                 children: [
-                  Icon(
-                    product.stock > 0
-                        ? Icons.check_circle_outline
-                        : Icons.remove_circle_outline,
-                    size: 16,
-                    color: product.stock > 0
-                        ? Colors.green.shade600
-                        : AppColors.discount,
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    product.stock > 0
-                        ? 'Stok tersedia (${product.stock})'
-                        : 'Stok habis',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: product.stock > 0
-                          ? Colors.green.shade700
-                          : AppColors.discount,
+                  if (product.colors.isNotEmpty) ...[
+                    _sectionLabel('Warna',
+                        trailing: _selectedColor?.name ?? ''),
+                    const SizedBox(height: 10),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: product.colors
+                          .map(
+                            (c) => ColorSwatchButton(
+                              color: c,
+                              selected: _selectedColor?.id == c.id,
+                              onTap: () => setState(() => _selectedColor = c),
+                            ),
+                          )
+                          .toList(),
                     ),
+                    const SizedBox(height: 18),
+                  ],
+                  if (product.sizes.isNotEmpty) ...[
+                    _sectionLabel('Ukuran',
+                        trailing: _selectedSize?.description ?? ''),
+                    const SizedBox(height: 10),
+                    Wrap(
+                      spacing: 10,
+                      runSpacing: 10,
+                      children: product.sizes
+                          .map(
+                            (s) => SizeChip(
+                              size: s,
+                              selected: _selectedSize?.id == s.id,
+                              onTap: () => setState(() => _selectedSize = s),
+                            ),
+                          )
+                          .toList(),
+                    ),
+                    const SizedBox(height: 18),
+                  ],
+                  _sectionLabel('Jumlah'),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      QuantitySelector(
+                        value: _quantity,
+                        min: 1,
+                        max: product.stock <= 0 ? 1 : product.stock,
+                        onChanged: (v) => setState(() => _quantity = v),
+                      ),
+                      const Spacer(),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          const Text(
+                            'Subtotal',
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: AppColors.textMuted,
+                            ),
+                          ),
+                          Text(
+                            formatIdr(product.displayPrice * _quantity),
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.primary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
                 ],
               ),
-              const SizedBox(height: 24),
-              if (product.colors.isNotEmpty) ...[
-                _sectionLabel('Warna',
-                    trailing: _selectedColor?.name ?? ''),
-                const SizedBox(height: 10),
-                Wrap(
-                  spacing: 12,
-                  runSpacing: 12,
-                  children: product.colors
-                      .map(
-                        (c) => ColorSwatchButton(
-                          color: c,
-                          selected: _selectedColor?.id == c.id,
-                          onTap: () => setState(() => _selectedColor = c),
+              if ((product.description ?? '').isNotEmpty ||
+                  (product.material.name ?? '').isNotEmpty) ...[
+                const SizedBox(height: 14),
+                _Panel(
+                  children: [
+                    if ((product.description ?? '').isNotEmpty) ...[
+                      _sectionLabel('Deskripsi'),
+                      const SizedBox(height: 8),
+                      Text(
+                        product.description!,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: AppColors.textSecondary,
+                          height: 1.6,
                         ),
-                      )
-                      .toList(),
-                ),
-                const SizedBox(height: 24),
-              ],
-              if (product.sizes.isNotEmpty) ...[
-                _sectionLabel('Ukuran',
-                    trailing: _selectedSize?.description ?? ''),
-                const SizedBox(height: 10),
-                Wrap(
-                  spacing: 10,
-                  runSpacing: 10,
-                  children: product.sizes
-                      .map(
-                        (s) => SizeChip(
-                          size: s,
-                          selected: _selectedSize?.id == s.id,
-                          onTap: () => setState(() => _selectedSize = s),
-                        ),
-                      )
-                      .toList(),
-                ),
-                const SizedBox(height: 24),
-              ],
-              _sectionLabel('Jumlah'),
-              const SizedBox(height: 10),
-              QuantitySelector(
-                value: _quantity,
-                min: 1,
-                max: product.stock <= 0 ? 1 : product.stock,
-                onChanged: (v) => setState(() => _quantity = v),
-              ),
-              const SizedBox(height: 28),
-              if (product.description != null &&
-                  product.description!.isNotEmpty) ...[
-                _sectionLabel('Deskripsi'),
-                const SizedBox(height: 10),
-                Text(
-                  product.description!,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    color: AppColors.textSecondary,
-                    height: 1.6,
-                  ),
-                ),
-                const SizedBox(height: 20),
-              ],
-              if (product.material.name != null &&
-                  product.material.name!.isNotEmpty) ...[
-                _detailRow('Bahan', product.material.name!),
-                if (product.material.description != null &&
-                    product.material.description!.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 6),
-                    child: Text(
-                      product.material.description!,
-                      style: const TextStyle(
-                        fontSize: 11,
-                        color: AppColors.textMuted,
-                        height: 1.6,
                       ),
-                    ),
-                  ),
+                    ],
+                    if ((product.material.name ?? '').isNotEmpty) ...[
+                      if ((product.description ?? '').isNotEmpty)
+                        const SizedBox(height: 14),
+                      _detailRow('Bahan', product.material.name!),
+                      if ((product.material.description ?? '').isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 6),
+                          child: Text(
+                            product.material.description!,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: AppColors.textMuted,
+                              height: 1.6,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ],
+                ),
               ],
-              const SizedBox(height: 80),
             ],
           ),
         ),
@@ -313,12 +323,11 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     return Row(
       children: [
         Text(
-          label.toUpperCase(),
+          label,
           style: const TextStyle(
-            fontSize: 11,
+            fontSize: 14,
             fontWeight: FontWeight.w700,
-            letterSpacing: 1.6,
-            color: AppColors.primary,
+            color: AppColors.textPrimary,
           ),
         ),
         const Spacer(),
@@ -363,162 +372,254 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   }
 
   Widget _buildPrice(ProductDetail product) {
-    if (product.hasDiscount) {
-      return Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          Text(
-            formatIdr(product.displayPrice),
-            style: const TextStyle(
-              fontSize: 20,
-              color: AppColors.primary,
-              fontWeight: FontWeight.w700,
-            ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Text(
+          formatIdr(product.displayPrice),
+          style: const TextStyle(
+            fontSize: 20,
+            color: AppColors.primary,
+            fontWeight: FontWeight.w700,
           ),
-          const SizedBox(width: 10),
-          Padding(
-            padding: const EdgeInsets.only(bottom: 3),
-            child: Text(
-              formatIdr(product.price),
-              style: const TextStyle(
-                fontSize: 12,
-                color: AppColors.textMuted,
-                decoration: TextDecoration.lineThrough,
-                decorationColor: AppColors.discount,
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          Padding(
-            padding: const EdgeInsets.only(bottom: 3),
-            child: Container(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-              color: AppColors.primary,
-              child: Text(
-                '-${product.discountPercent ?? 0}%',
+        ),
+        if (product.hasDiscount) ...[
+          const SizedBox(height: 4),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                formatIdr(product.price),
                 style: const TextStyle(
-                  fontSize: 10,
-                  color: Colors.white,
-                  fontWeight: FontWeight.w700,
+                  fontSize: 12,
+                  color: AppColors.textMuted,
+                  decoration: TextDecoration.lineThrough,
+                  decorationColor: AppColors.textMuted,
                 ),
               ),
-            ),
+              const SizedBox(width: 6),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                decoration: BoxDecoration(
+                  color: AppColors.primary,
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
+                ),
+                child: Text(
+                  '-${product.discountPercent ?? 0}%',
+                  style: const TextStyle(
+                    fontSize: 10,
+                    color: Colors.white,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
-      );
-    }
-    return Text(
-      formatIdr(product.price),
-      style: const TextStyle(
-        fontSize: 20,
-        color: AppColors.primary,
-        fontWeight: FontWeight.w700,
-      ),
+      ],
     );
   }
 
   Widget _buildGallery(ProductDetail product) {
     final photos = product.photos;
-    if (photos.isEmpty) {
-      return Container(
-        height: 420,
-        color: AppColors.blush,
-        child: const Center(
-          child: Icon(Icons.image_outlined,
-              size: 48, color: AppColors.textMuted),
-        ),
-      );
-    }
-
-    return SizedBox(
-      height: 480,
-      child: Stack(
-        children: [
-          PageView.builder(
-            controller: _pageController,
-            itemCount: photos.length,
-            onPageChanged: (i) => setState(() => _currentPhoto = i),
-            itemBuilder: (_, i) => CachedNetworkImage(
-              imageUrl: photos[i].url,
-              fit: BoxFit.cover,
-              placeholder: (_, __) => Container(color: AppColors.blush),
-              errorWidget: (_, __, ___) => const Center(
-                child: Icon(Icons.broken_image_outlined,
-                    color: AppColors.textMuted),
-              ),
+    return Container(
+      height: 380,
+      margin: const EdgeInsets.symmetric(horizontal: 20),
+      decoration: BoxDecoration(
+        color: AppColors.photoBg,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: photos.isEmpty
+          ? const Center(
+              child: Icon(Icons.image_outlined,
+                  size: 48, color: AppColors.textMuted),
+            )
+          : Stack(
+              children: [
+                PageView.builder(
+                  controller: _pageController,
+                  itemCount: photos.length,
+                  onPageChanged: (i) => setState(() => _currentPhoto = i),
+                  itemBuilder: (_, i) => CachedNetworkImage(
+                    imageUrl: photos[i].url,
+                    fit: BoxFit.cover,
+                    placeholder: (_, __) =>
+                        Container(color: AppColors.photoBg),
+                    errorWidget: (_, __, ___) => const Center(
+                      child: Icon(Icons.broken_image_outlined,
+                          color: AppColors.textMuted),
+                    ),
+                  ),
+                ),
+                if (photos.length > 1)
+                  Positioned(
+                    left: 14,
+                    top: 0,
+                    bottom: 0,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: List.generate(
+                        photos.length,
+                        (i) => AnimatedContainer(
+                          duration: const Duration(milliseconds: 200),
+                          margin: const EdgeInsets.symmetric(vertical: 4),
+                          width: 8,
+                          height: _currentPhoto == i ? 20 : 8,
+                          decoration: BoxDecoration(
+                            color: _currentPhoto == i
+                                ? AppColors.primary
+                                : Colors.white.withValues(alpha: 0.8),
+                            borderRadius:
+                                BorderRadius.circular(AppRadius.pill),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
             ),
-          ),
-          Positioned(
-            bottom: 16,
-            left: 0,
-            right: 0,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: List.generate(
-                photos.length,
-                (i) => AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  margin: const EdgeInsets.symmetric(horizontal: 3),
-                  width: _currentPhoto == i ? 18 : 6,
-                  height: 3,
-                  color: _currentPhoto == i
-                      ? AppColors.primary
-                      : AppColors.primary.withValues(alpha: .3),
+    );
+  }
+
+  Widget _buildThumbnails(ProductDetail product) {
+    final photos = product.photos;
+    if (photos.length < 2) return const SizedBox.shrink();
+    return SizedBox(
+      height: 92,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
+        itemCount: photos.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 10),
+        itemBuilder: (_, i) {
+          final active = _currentPhoto == i;
+          return GestureDetector(
+            onTap: () => _showPhoto(i),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              width: 72,
+              padding: const EdgeInsets.all(2),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(AppRadius.md),
+                border: Border.all(
+                  color: active ? AppColors.primary : AppColors.border,
+                  width: active ? 2 : 1,
+                ),
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(AppRadius.md - 3),
+                child: CachedNetworkImage(
+                  imageUrl: photos[i].url,
+                  fit: BoxFit.cover,
+                  placeholder: (_, __) => Container(color: AppColors.photoBg),
+                  errorWidget: (_, __, ___) =>
+                      Container(color: AppColors.photoBg),
                 ),
               ),
             ),
-          ),
-        ],
+          );
+        },
       ),
     );
   }
 
   Widget _buildBottomBar() {
-    final product = _product!;
+    final soldOut = _product!.stock <= 0;
     return Container(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
-      decoration: const BoxDecoration(
+      padding: const EdgeInsets.fromLTRB(20, 14, 20, 14),
+      decoration: BoxDecoration(
         color: Colors.white,
-        border: Border(top: BorderSide(color: AppColors.divider)),
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(AppRadius.lg),
+        ),
+        boxShadow: AppColors.softShadow,
       ),
       child: SafeArea(
         top: false,
-        child: Row(
-          children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Text(
-                  'TOTAL',
-                  style: TextStyle(
-                    fontSize: 10,
-                    color: AppColors.textMuted,
-                    letterSpacing: 1.6,
+        child: soldOut
+            ? const PrimaryButton(label: 'Stok Habis', onPressed: null)
+            : Row(
+                children: [
+                  Expanded(
+                    child: OutlineBrandButton(
+                      label: 'Keranjang',
+                      icon: Icons.add_shopping_cart,
+                      expand: true,
+                      onPressed: _addToCart,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  formatIdr(product.displayPrice * _quantity),
-                  style: const TextStyle(
-                    color: AppColors.primary,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: PrimaryButton(
+                      label: 'Beli Sekarang',
+                      onPressed: () => _addToCart(checkoutNext: true),
+                    ),
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: PrimaryButton(
-                label: product.stock <= 0 ? 'Sold Out' : 'Tambah ke Keranjang',
-                icon: Icons.add_shopping_cart,
-                onPressed: product.stock <= 0 ? null : _addToCart,
+                ],
               ),
+      ),
+    );
+  }
+}
+
+class _Panel extends StatelessWidget {
+  final List<Widget> children;
+  const _Panel({required this.children});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: children,
+      ),
+    );
+  }
+}
+
+class _StockBadge extends StatelessWidget {
+  final int stock;
+  const _StockBadge({required this.stock});
+
+  @override
+  Widget build(BuildContext context) {
+    final available = stock > 0;
+    final color = available ? Colors.green.shade700 : AppColors.discount;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            available
+                ? Icons.check_circle_outline
+                : Icons.remove_circle_outline,
+            size: 14,
+            color: color,
+          ),
+          const SizedBox(width: 6),
+          Text(
+            available ? 'Stok tersedia ($stock)' : 'Stok habis',
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              color: color,
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

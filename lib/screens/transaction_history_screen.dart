@@ -90,7 +90,7 @@ class _TransactionHistoryScreenState extends State<TransactionHistoryScreen> {
       backgroundColor: AppColors.scaffold,
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        title: const Text('PESANAN SAYA'),
+        title: const Text('Pesanan Saya'),
       ),
       body: RefreshIndicator(
         color: AppColors.primary,
@@ -202,6 +202,7 @@ class _TransactionHistoryScreenState extends State<TransactionHistoryScreen> {
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: Colors.white,
+          borderRadius: BorderRadius.circular(AppRadius.md),
           border: Border.all(color: AppColors.border),
         ),
         child: Row(
@@ -291,6 +292,7 @@ class _TransactionHistoryScreenState extends State<TransactionHistoryScreen> {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: Colors.white,
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: AppColors.border),
       ),
       child: Column(

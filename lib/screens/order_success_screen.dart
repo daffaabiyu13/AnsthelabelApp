@@ -15,9 +15,8 @@ class OrderSuccessScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
       appBar: AppBar(
-        title: const Text('KONFIRMASI PESANAN'),
+        title: const Text('Konfirmasi Pesanan'),
         leading: IconButton(
           icon: const Icon(Icons.close),
           onPressed: () => Navigator.pushAndRemoveUntil(
@@ -34,7 +33,10 @@ class OrderSuccessScreen extends StatelessWidget {
           children: [
             Container(
               padding: const EdgeInsets.symmetric(vertical: 32),
-              decoration: const BoxDecoration(color: AppColors.blush),
+              decoration: BoxDecoration(
+                color: AppColors.blush,
+                borderRadius: BorderRadius.circular(AppRadius.lg),
+              ),
               child: const Column(
                 children: [
                   Icon(Icons.check_circle,
@@ -98,6 +100,8 @@ class OrderSuccessScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: AppColors.border),
       ),
       child: Column(

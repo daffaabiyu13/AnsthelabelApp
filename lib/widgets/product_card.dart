@@ -5,70 +5,100 @@ import '../models/product.dart';
 import '../theme/app_colors.dart';
 import '../utils/currency.dart';
 
+/// White rounded card with the photo on a soft tint, then name, category
+/// and price underneath.
 class ProductCard extends StatelessWidget {
   final Product product;
   final VoidCallback? onTap;
-  final double imageHeight;
 
   const ProductCard({
     super.key,
     required this.product,
     this.onTap,
-    this.imageHeight = 220,
   });
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _buildImage(),
-          const SizedBox(height: 10),
-          Text(
-            product.category.name ?? '',
-            style: const TextStyle(
-              fontSize: 11,
-              color: AppColors.textMuted,
-              letterSpacing: 0.6,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(AppRadius.md),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: _buildImage()),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(4, 10, 4, 4),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      product.name,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textPrimary,
+                        height: 1.25,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 3),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            product.category.name ?? '',
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: AppColors.textMuted,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        if (product.hasDiscount)
+                          Text(
+                            formatIdr(product.price),
+                            style: const TextStyle(
+                              fontSize: 10,
+                              color: AppColors.textMuted,
+                              decoration: TextDecoration.lineThrough,
+                              decorationColor: AppColors.textMuted,
+                            ),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    _buildPrice(),
+                  ],
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 4),
-          Text(
-            product.name,
-            style: const TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: AppColors.textPrimary,
-              height: 1.3,
-            ),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
-          const SizedBox(height: 6),
-          _buildPrice(),
-        ],
+        ),
       ),
     );
   }
 
   Widget _buildImage() {
-    return AspectRatio(
-      aspectRatio: 3 / 4,
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(AppRadius.sm),
       child: Stack(
         children: [
           Positioned.fill(
             child: Container(
-              color: AppColors.blush,
+              color: AppColors.photoBg,
               child: product.photoUrl != null
                   ? CachedNetworkImage(
                       imageUrl: product.photoUrl!,
                       fit: BoxFit.cover,
-                      placeholder: (_, __) => Container(color: AppColors.blush),
+                      placeholder: (_, __) =>
+                          Container(color: AppColors.photoBg),
                       errorWidget: (_, __, ___) => const Center(
                         child: Icon(Icons.image_not_supported_outlined,
                             color: AppColors.textMuted),
@@ -82,34 +112,44 @@ class ProductCard extends StatelessWidget {
           ),
           if (product.hasDiscount)
             Positioned(
-              top: 0,
-              right: 0,
+              top: 8,
+              left: 8,
               child: Container(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                color: AppColors.primary,
+                    const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: AppColors.primary,
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
+                ),
                 child: Text(
                   '-${product.discountPercent ?? 0}%',
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 10,
                     fontWeight: FontWeight.w700,
-                    letterSpacing: 0.4,
                   ),
                 ),
               ),
             ),
           if (product.stock <= 0)
-            const Positioned.fill(
+            Positioned.fill(
               child: ColoredBox(
-                color: Color(0x66FFFFFF),
+                color: Colors.white.withValues(alpha: 0.55),
                 child: Center(
-                  child: Text(
-                    'SOLD OUT',
-                    style: TextStyle(
-                      color: AppColors.primary,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 2,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 12, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(AppRadius.pill),
+                    ),
+                    child: const Text(
+                      'Stok Habis',
+                      style: TextStyle(
+                        color: AppColors.primary,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ),
@@ -121,36 +161,12 @@ class ProductCard extends StatelessWidget {
   }
 
   Widget _buildPrice() {
-    if (product.hasDiscount) {
-      return Wrap(
-        crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: 6,
-        runSpacing: 2,
-        children: [
-          Text(
-            formatIdr(product.price),
-            style: const TextStyle(
-              fontSize: 11,
-              color: AppColors.textMuted,
-              decoration: TextDecoration.lineThrough,
-              decorationColor: AppColors.discount,
-            ),
-          ),
-          Text(
-            formatIdr(product.displayPrice),
-            style: const TextStyle(
-              fontSize: 13,
-              color: AppColors.primary,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
-      );
-    }
     return Text(
-      formatIdr(product.price),
+      formatIdr(product.displayPrice),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
       style: const TextStyle(
-        fontSize: 13,
+        fontSize: 14,
         color: AppColors.primary,
         fontWeight: FontWeight.w700,
       ),

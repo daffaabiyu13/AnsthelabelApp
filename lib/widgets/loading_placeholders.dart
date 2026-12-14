@@ -66,12 +66,9 @@ class ErrorState extends StatelessWidget {
                 onPressed: onRetry,
                 style: TextButton.styleFrom(
                   foregroundColor: AppColors.primary,
-                  textStyle: const TextStyle(
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1.2,
-                  ),
+                  textStyle: const TextStyle(fontWeight: FontWeight.w700),
                 ),
-                child: const Text('COBA LAGI'),
+                child: const Text('Coba Lagi'),
               ),
             ],
           ],

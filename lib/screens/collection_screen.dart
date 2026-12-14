@@ -17,11 +17,13 @@ import 'product_detail_screen.dart';
 class CollectionScreen extends StatefulWidget {
   final bool initialBestOnly;
   final bool autofocusSearch;
+  final int? initialCategoryId;
 
   const CollectionScreen({
     super.key,
     this.initialBestOnly = false,
     this.autofocusSearch = false,
+    this.initialCategoryId,
   });
 
   @override
@@ -58,6 +60,9 @@ class _CollectionScreenState extends State<CollectionScreen> {
     super.initState();
     _service = ProductService(context.read<ApiClient>());
     _bestOnly = widget.initialBestOnly;
+    if (widget.initialCategoryId != null) {
+      _categoryIds.add(widget.initialCategoryId!);
+    }
     _load(initial: true);
     _fetchFilters();
     _scrollController.addListener(_onScroll);
@@ -165,7 +170,6 @@ class _CollectionScreenState extends State<CollectionScreen> {
     final applied = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
       builder: (_) => _FilterSheet(
         filters: _filters!,
         selectedCategories: _categoryIds,
@@ -231,16 +235,14 @@ class _CollectionScreenState extends State<CollectionScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
       appBar: AppBar(
-        title: const Text('COLLECTION'),
+        title: const Text('Katalog'),
       ),
       body: Column(
         children: [
           _buildSearchBar(),
-          const Divider(height: 1),
+          _buildCategoryChips(),
           _buildToolbar(),
-          const Divider(height: 1),
           Expanded(
             child: _loading
                 ? const BrandLoader(label: 'Memuat produk...')
@@ -261,13 +263,14 @@ class _CollectionScreenState extends State<CollectionScreen> {
                             onRefresh: () => _load(initial: true),
                             child: GridView.builder(
                               controller: _scrollController,
-                              padding: const EdgeInsets.all(16),
+                              padding:
+                                  const EdgeInsets.fromLTRB(20, 4, 20, 24),
                               gridDelegate:
                                   const SliverGridDelegateWithFixedCrossAxisCount(
                                 crossAxisCount: 2,
-                                mainAxisSpacing: 18,
-                                crossAxisSpacing: 14,
-                                childAspectRatio: 0.56,
+                                mainAxisSpacing: 12,
+                                crossAxisSpacing: 12,
+                                childAspectRatio: 0.63,
                               ),
                               itemCount: _products.length +
                                   (_loadingMore ? 2 : 0),
@@ -307,8 +310,12 @@ class _CollectionScreenState extends State<CollectionScreen> {
   }
 
   Widget _buildSearchBar() {
+    const pill = OutlineInputBorder(
+      borderRadius: BorderRadius.all(Radius.circular(AppRadius.pill)),
+      borderSide: BorderSide.none,
+    );
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
       child: TextField(
         controller: _searchController,
         autofocus: widget.autofocusSearch,
@@ -316,8 +323,14 @@ class _CollectionScreenState extends State<CollectionScreen> {
         style: const TextStyle(fontSize: 13),
         decoration: InputDecoration(
           hintText: 'Cari produk...',
+          border: pill,
+          enabledBorder: pill,
+          focusedBorder: pill.copyWith(
+            borderSide: const BorderSide(color: AppColors.mutedRose),
+          ),
+          contentPadding: const EdgeInsets.symmetric(vertical: 14),
           prefixIcon: const Icon(Icons.search,
-              color: AppColors.textMuted, size: 20),
+              color: AppColors.textPrimary, size: 22),
           suffixIcon: _searchController.text.isEmpty
               ? null
               : IconButton(
@@ -332,9 +345,65 @@ class _CollectionScreenState extends State<CollectionScreen> {
     );
   }
 
+  /// Single-select category pills. "Semua" clears the category filter;
+  /// picking several categories is still possible from the filter sheet.
+  Widget _buildCategoryChips() {
+    final categories = _filters?.categories ?? const <FilterCategory>[];
+    if (categories.isEmpty) return const SizedBox.shrink();
+
+    Widget pill(String label, bool selected, VoidCallback onTap) {
+      return Material(
+        color: selected ? AppColors.primary : Colors.white,
+        shape: StadiumBorder(
+          side: BorderSide(
+            color: selected ? AppColors.primary : AppColors.border,
+          ),
+        ),
+        child: InkWell(
+          onTap: onTap,
+          customBorder: const StadiumBorder(),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: selected ? Colors.white : AppColors.textPrimary,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    void select(int? id) {
+      setState(() {
+        _categoryIds.clear();
+        if (id != null) _categoryIds.add(id);
+      });
+      _load(initial: true);
+    }
+
+    return SizedBox(
+      height: 38,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        children: [
+          pill('Semua', _categoryIds.isEmpty, () => select(null)),
+          for (final c in categories) ...[
+            const SizedBox(width: 8),
+            pill(c.name, _categoryIds.contains(c.id), () => select(c.id)),
+          ],
+        ],
+      ),
+    );
+  }
+
   Widget _buildToolbar() {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 10),
       child: Row(
         children: [
           Text(
@@ -371,9 +440,12 @@ class _CollectionScreenState extends State<CollectionScreen> {
   }) {
     return InkWell(
       onTap: onTap,
+      customBorder: const StadiumBorder(),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(AppRadius.pill),
           border: Border.all(color: AppColors.border),
         ),
         child: Row(
@@ -431,18 +503,17 @@ class _CollectionScreenState extends State<CollectionScreen> {
     final options = _filters!.sortOptions;
     final picked = await showModalBottomSheet<String>(
       context: context,
-      backgroundColor: Colors.white,
       builder: (_) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 14),
-              child: Text('URUTKAN',
+              child: Text('Urutkan',
                   style: TextStyle(
+                    fontSize: 16,
                     fontWeight: FontWeight.w700,
                     color: AppColors.primary,
-                    letterSpacing: 2,
                   )),
             ),
             const Divider(height: 1),
@@ -547,17 +618,16 @@ class _FilterSheetState extends State<_FilterSheet> {
       builder: (_, controller) => Column(
         children: [
           Container(
-            padding: const EdgeInsets.fromLTRB(20, 16, 12, 16),
-            decoration: const BoxDecoration(color: AppColors.blush),
+            padding: const EdgeInsets.fromLTRB(20, 16, 12, 8),
             child: Row(
               children: [
                 const Expanded(
                   child: Text(
-                    'FILTER',
+                    'Filter',
                     style: TextStyle(
+                      fontSize: 18,
                       fontWeight: FontWeight.w700,
                       color: AppColors.primary,
-                      letterSpacing: 2,
                     ),
                   ),
                 ),
@@ -757,10 +827,12 @@ class _FilterSheetState extends State<_FilterSheet> {
   }) {
     return InkWell(
       onTap: onTap,
+      customBorder: const StadiumBorder(),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
           color: selected ? AppColors.primary : Colors.white,
+          borderRadius: BorderRadius.circular(AppRadius.pill),
           border: Border.all(
             color: selected ? AppColors.primary : AppColors.border,
           ),
