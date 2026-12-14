@@ -118,7 +118,8 @@ class VoucherValidation {
 
 class CheckoutResult {
   final String invoice;
-  final int transactionId;
+  // The server sends the transaction id as a UUID string.
+  final String transactionId;
   final double totalAmount;
   final int itemsCount;
   final double discount;
@@ -149,7 +150,7 @@ class CheckoutResult {
     final metode = data['metode_pembayaran'] as Map<String, dynamic>? ?? const {};
     return CheckoutResult(
       invoice: data['kode_invoice'] as String? ?? '',
-      transactionId: (data['transaksi_id'] as num?)?.toInt() ?? 0,
+      transactionId: data['transaksi_id']?.toString() ?? '',
       totalAmount: (data['total_bayar'] as num?)?.toDouble() ?? 0,
       itemsCount: (data['jumlah_produk'] as num?)?.toInt() ?? 0,
       discount: (data['diskon'] as num?)?.toDouble() ?? 0,

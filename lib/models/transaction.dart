@@ -1,6 +1,7 @@
 class TransactionSummary {
   final String invoice;
-  final int transactionId;
+  // The server sends the transaction id as a UUID string.
+  final String transactionId;
   final DateTime? orderedAt;
   final String paymentStatus;
   final String transactionStatus;
@@ -26,7 +27,7 @@ class TransactionSummary {
     final preview = json['preview'] as Map<String, dynamic>? ?? const {};
     return TransactionSummary(
       invoice: json['kode_invoice'] as String? ?? '',
-      transactionId: (json['transaksi_id'] as num?)?.toInt() ?? 0,
+      transactionId: json['transaksi_id']?.toString() ?? '',
       orderedAt: json['tanggal_pesan'] != null
           ? DateTime.tryParse(json['tanggal_pesan'] as String)
           : null,
@@ -64,7 +65,8 @@ class TimelineStep {
 }
 
 class TransactionItem {
-  final int detailId;
+  // The server sends the detail id as a UUID string.
+  final String detailId;
   final int productId;
   final String productName;
   final double price;
@@ -93,7 +95,7 @@ class TransactionItem {
     final ukuran = json['ukuran'] as Map<String, dynamic>? ?? const {};
     final warna = json['warna'] as Map<String, dynamic>? ?? const {};
     return TransactionItem(
-      detailId: (json['detail_id'] as num?)?.toInt() ?? 0,
+      detailId: json['detail_id']?.toString() ?? '',
       productId: (produk['produk_id'] as num?)?.toInt() ?? 0,
       productName: produk['nama_produk'] as String? ?? '',
       price: (produk['harga'] as num?)?.toDouble() ?? 0,
@@ -109,7 +111,8 @@ class TransactionItem {
 
 class TransactionDetail {
   final String invoice;
-  final int transactionId;
+  // The server sends the transaction id as a UUID string.
+  final String transactionId;
   final DateTime? orderedAt;
   final String paymentStatus;
   final String transactionStatus;
@@ -159,7 +162,7 @@ class TransactionDetail {
 
     return TransactionDetail(
       invoice: json['kode_invoice'] as String? ?? '',
-      transactionId: (json['transaksi_id'] as num?)?.toInt() ?? 0,
+      transactionId: json['transaksi_id']?.toString() ?? '',
       orderedAt: json['tanggal_pesan'] != null
           ? DateTime.tryParse(json['tanggal_pesan'] as String)
           : null,
