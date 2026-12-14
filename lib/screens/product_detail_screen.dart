@@ -60,10 +60,11 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       setState(() {
         _product = product;
         _loading = false;
+        // Only a single option is chosen for the customer; with more than
+        // one, the customer has to pick before adding to the cart.
         _selectedColor =
-            product.colors.isNotEmpty ? product.colors.first : null;
-        _selectedSize =
-            product.sizes.isNotEmpty ? product.sizes.first : null;
+            product.colors.length == 1 ? product.colors.first : null;
+        _selectedSize = product.sizes.length == 1 ? product.sizes.first : null;
       });
     } catch (e) {
       if (!mounted) return;

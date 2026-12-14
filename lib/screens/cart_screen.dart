@@ -197,6 +197,8 @@ class _CartRow extends StatelessWidget {
                 children: [
                   QuantitySelector(
                     value: item.quantity,
+                    // At 1, the minus button removes the item from the cart.
+                    min: 0,
                     onChanged: (v) {
                       if (v > item.quantity) {
                         cart.increment(item.compositeKey);
