@@ -246,7 +246,10 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen> {
                     ),
                   ),
                 ]
-                else if (tx.paymentStatus == 'menunggu pembayaran') ...[
+                // A cancelled order keeps the payment status "menunggu
+                // pembayaran" on the server, so check the order status too.
+                else if (tx.paymentStatus == 'menunggu pembayaran' &&
+                    tx.transactionStatus == 'menunggu pembayaran') ...[
                   const SizedBox(height: 8),
                   PrimaryButton(
                     label: 'Upload Bukti Pembayaran',
