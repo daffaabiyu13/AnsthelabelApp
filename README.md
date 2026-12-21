@@ -33,13 +33,15 @@ lib/
 
 ## Menjalankan
 
-Belum ada folder platform (`android/`, `ios/`, dst.) — hasilkan dengan `flutter create .` sekali di root ini:
+Folder `android/` sudah ada di repo (paket `id.my.ansthelabel.ansthelabel`, izin internet untuk build rilis). Platform lain (`ios/`, `web/`, dst.) belum ada; hasilkan dengan `flutter create --platforms=<platform> .` jika diperlukan.
 
 ```bash
-flutter create .                # generate platform folders in-place
 flutter pub get
 flutter run                     # memakai server production https://ansthelabel.my.id
+flutter build apk --release     # APK di build/app/outputs/flutter-apk/app-release.apk
 ```
+
+APK rilis saat ini masih ditandatangani dengan kunci debug: cukup untuk uji coba, belum untuk Play Store.
 
 Secara default aplikasi terhubung ke server production `https://ansthelabel.my.id`. Untuk memakai server lain (misalnya Laravel lokal), tambahkan `API_BASE_URL` saat menjalankan:
 

@@ -16,7 +16,6 @@ pubspec.lock
 *.iws
 
 # Platform (generated on first `flutter create .`)
-android/
 ios/
 linux/
 macos/
