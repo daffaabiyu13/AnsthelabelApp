@@ -558,7 +558,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       child: SafeArea(
         top: false,
         child: soldOut
-            ? const PrimaryButton(label: 'Stok Habis', onPressed: null)
+            ? const PrimaryButton(label: 'Sold Out', onPressed: null)
             : Row(
                 children: [
                   Expanded(
