@@ -5,6 +5,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
 import '../models/transaction.dart';
+import '../providers/customer_provider.dart';
 import '../services/api_client.dart';
 import '../services/transaction_service.dart';
 import '../theme/app_colors.dart';
@@ -14,7 +15,11 @@ import '../widgets/loading_placeholders.dart';
 
 class TransactionDetailScreen extends StatefulWidget {
   final String invoice;
-  const TransactionDetailScreen({super.key, required this.invoice});
+
+  /// The buyer's WhatsApp number. The server only shows an order to the
+  /// number used at checkout. When null, the saved checkout number is used.
+  final String? phone;
+  const TransactionDetailScreen({super.key, required this.invoice, this.phone});
 
   @override
   State<TransactionDetailScreen> createState() =>
@@ -24,8 +29,12 @@ class TransactionDetailScreen extends StatefulWidget {
 class _TransactionDetailScreenState extends State<TransactionDetailScreen> {
   late final TransactionService _service;
   final _picker = ImagePicker();
+  final _phoneController = TextEditingController();
 
   TransactionDetail? _tx;
+  String _phone = '';
+  // True when the order needs the buyer's number before it can be shown.
+  bool _askPhone = false;
   bool _loading = true;
   bool _uploading = false;
   bool _cancelling = false;
@@ -35,6 +44,30 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen> {
   void initState() {
     super.initState();
     _service = TransactionService(context.read<ApiClient>());
+    _phone = (widget.phone ?? context.read<CustomerProvider>().phone).trim();
+    _phoneController.text = _phone;
+    if (_phone.isEmpty) {
+      _loading = false;
+      _askPhone = true;
+    } else {
+      _load();
+    }
+  }
+
+  @override
+  void dispose() {
+    _phoneController.dispose();
+    super.dispose();
+  }
+
+  void _submitPhone() {
+    final phone = _phoneController.text.trim();
+    if (phone.isEmpty) {
+      setState(
+          () => _error = 'Masukkan nomor WhatsApp yang dipakai saat checkout.');
+      return;
+    }
+    _phone = phone;
     _load();
   }
 
@@ -44,16 +77,20 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen> {
       _error = null;
     });
     try {
-      final tx = await _service.detail(widget.invoice);
+      final tx = await _service.detail(widget.invoice, phone: _phone);
       if (!mounted) return;
       setState(() {
         _tx = tx;
+        _askPhone = false;
         _loading = false;
       });
     } catch (e) {
       if (!mounted) return;
       setState(() {
         _error = e is ApiException ? e.message : e.toString();
+        // The server answers 404 both for an unknown invoice and for a
+        // number that does not match, so let the buyer check the number.
+        _askPhone = e is ApiException && e.statusCode == 404;
         _loading = false;
       });
     }
@@ -73,6 +110,7 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen> {
         invoice: widget.invoice,
         bytes: bytes,
         filename: picked.name,
+        phone: _phone,
       );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -82,8 +120,7 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-            content: Text(e is ApiException ? e.message : e.toString())),
+        SnackBar(content: Text(e is ApiException ? e.message : e.toString())),
       );
     } finally {
       if (mounted) setState(() => _uploading = false);
@@ -111,7 +148,7 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen> {
 
     setState(() => _cancelling = true);
     try {
-      await _service.cancel(widget.invoice);
+      await _service.cancel(widget.invoice, phone: _phone);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Pesanan berhasil dibatalkan.')),
@@ -120,8 +157,7 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-            content: Text(e is ApiException ? e.message : e.toString())),
+        SnackBar(content: Text(e is ApiException ? e.message : e.toString())),
       );
     } finally {
       if (mounted) setState(() => _cancelling = false);
@@ -135,9 +171,45 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen> {
       appBar: AppBar(title: const Text('Detail Pesanan')),
       body: _loading
           ? const BrandLoader(label: 'Memuat detail...')
-          : _error != null
-              ? ErrorState(message: _error!, onRetry: _load)
-              : _buildContent(),
+          : _askPhone
+              ? _buildPhoneForm()
+              : _error != null
+                  ? ErrorState(message: _error!, onRetry: _load)
+                  : _buildContent(),
+    );
+  }
+
+  Widget _buildPhoneForm() {
+    return ListView(
+      padding: const EdgeInsets.all(24),
+      children: [
+        if (_error != null) ...[
+          const Icon(Icons.error_outline, color: AppColors.primary, size: 32),
+          const SizedBox(height: 12),
+          Text(
+            _error!,
+            textAlign: TextAlign.center,
+            style:
+                const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+          ),
+          const SizedBox(height: 20),
+        ],
+        Text(
+          'Masukkan nomor WhatsApp yang dipakai saat checkout untuk melihat '
+          'pesanan ${widget.invoice}.',
+          textAlign: TextAlign.center,
+          style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+        ),
+        const SizedBox(height: 16),
+        TextField(
+          controller: _phoneController,
+          keyboardType: TextInputType.phone,
+          decoration: const InputDecoration(labelText: 'Nomor WhatsApp'),
+          onSubmitted: (_) => _submitPhone(),
+        ),
+        const SizedBox(height: 16),
+        PrimaryButton(label: 'Lihat Pesanan', onPressed: _submitPhone),
+      ],
     );
   }
 
@@ -201,8 +273,8 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen> {
               children: tx.timeline
                   .asMap()
                   .entries
-                  .map((e) => _timelineStep(
-                      e.value, e.key == tx.timeline.length - 1))
+                  .map((e) =>
+                      _timelineStep(e.value, e.key == tx.timeline.length - 1))
                   .toList(),
             ),
           ),
@@ -217,10 +289,8 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (tx.paymentName != null)
-                  _row('Metode', tx.paymentName!),
-                if (tx.paymentAccount != null &&
-                    tx.paymentAccount!.isNotEmpty)
+                if (tx.paymentName != null) _row('Metode', tx.paymentName!),
+                if (tx.paymentAccount != null && tx.paymentAccount!.isNotEmpty)
                   _row('No. Rekening', tx.paymentAccount!, copyable: true),
                 if (tx.paymentAccountHolder != null &&
                     tx.paymentAccountHolder!.isNotEmpty)
@@ -305,9 +375,7 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen> {
                   shape: BoxShape.circle,
                   color: step.done ? AppColors.primary : Colors.white,
                   border: Border.all(
-                    color: step.done
-                        ? AppColors.primary
-                        : AppColors.border,
+                    color: step.done ? AppColors.primary : AppColors.border,
                     width: 2,
                   ),
                 ),
@@ -319,9 +387,7 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen> {
                 Expanded(
                   child: Container(
                     width: 2,
-                    color: step.done
-                        ? AppColors.primary
-                        : AppColors.divider,
+                    color: step.done ? AppColors.primary : AppColors.divider,
                   ),
                 ),
             ],
@@ -337,9 +403,7 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen> {
                     step.label,
                     style: TextStyle(
                       fontSize: 13,
-                      fontWeight: step.done
-                          ? FontWeight.w600
-                          : FontWeight.w500,
+                      fontWeight: step.done ? FontWeight.w600 : FontWeight.w500,
                       color: step.done
                           ? AppColors.textPrimary
                           : AppColors.textSecondary,
@@ -392,8 +456,8 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen> {
                 const SizedBox(height: 2),
                 Text(
                   '${item.colorName} • ${item.sizeName} • ×${item.quantity}',
-                  style: const TextStyle(
-                      fontSize: 11, color: AppColors.textMuted),
+                  style:
+                      const TextStyle(fontSize: 11, color: AppColors.textMuted),
                 ),
               ],
             ),
@@ -513,8 +577,7 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen> {
               value,
               style: TextStyle(
                 fontSize: emphasized ? 14 : 12,
-                fontWeight:
-                    emphasized ? FontWeight.w700 : FontWeight.w500,
+                fontWeight: emphasized ? FontWeight.w700 : FontWeight.w500,
                 color: emphasized ? AppColors.primary : AppColors.textPrimary,
               ),
             ),
@@ -529,8 +592,7 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen> {
               },
               child: const Padding(
                 padding: EdgeInsets.only(left: 4),
-                child: Icon(Icons.copy,
-                    size: 14, color: AppColors.primarySoft),
+                child: Icon(Icons.copy, size: 14, color: AppColors.primarySoft),
               ),
             ),
         ],

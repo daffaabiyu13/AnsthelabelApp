@@ -24,6 +24,7 @@ class _TransactionHistoryScreenState extends State<TransactionHistoryScreen> {
   late final TransactionService _service;
   final _emailController = TextEditingController();
   final _invoiceController = TextEditingController();
+  final _phoneController = TextEditingController();
 
   List<TransactionSummary>? _items;
   bool _loading = false;
@@ -35,6 +36,7 @@ class _TransactionHistoryScreenState extends State<TransactionHistoryScreen> {
     _service = TransactionService(context.read<ApiClient>());
     final customer = context.read<CustomerProvider>();
     _emailController.text = customer.email;
+    _phoneController.text = customer.phone;
     if (customer.email.isNotEmpty) {
       _fetch();
     }
@@ -44,6 +46,7 @@ class _TransactionHistoryScreenState extends State<TransactionHistoryScreen> {
   void dispose() {
     _emailController.dispose();
     _invoiceController.dispose();
+    _phoneController.dispose();
     super.dispose();
   }
 
@@ -79,7 +82,10 @@ class _TransactionHistoryScreenState extends State<TransactionHistoryScreen> {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => TransactionDetailScreen(invoice: invoice),
+        builder: (_) => TransactionDetailScreen(
+          invoice: invoice,
+          phone: _phoneController.text.trim(),
+        ),
       ),
     );
   }
@@ -100,24 +106,37 @@ class _TransactionHistoryScreenState extends State<TransactionHistoryScreen> {
           children: [
             _cardBlock(
               title: 'Cek Cepat via Kode Invoice',
-              child: Row(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Expanded(
-                    child: TextField(
-                      controller: _invoiceController,
-                      textCapitalization: TextCapitalization.characters,
-                      decoration:
-                          const InputDecoration(hintText: 'INV-2025-XXXX'),
-                    ),
+                  TextField(
+                    controller: _invoiceController,
+                    textCapitalization: TextCapitalization.characters,
+                    decoration:
+                        const InputDecoration(hintText: 'INV-2025-XXXX'),
                   ),
-                  const SizedBox(width: 8),
-                  SizedBox(
-                    height: 46,
-                    child: PrimaryButton(
-                      label: 'Cek',
-                      expand: false,
-                      onPressed: _openByInvoice,
-                    ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller: _phoneController,
+                          keyboardType: TextInputType.phone,
+                          decoration: const InputDecoration(
+                            hintText: 'Nomor WhatsApp saat checkout',
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      SizedBox(
+                        height: 46,
+                        child: PrimaryButton(
+                          label: 'Cek',
+                          expand: false,
+                          onPressed: _openByInvoice,
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),

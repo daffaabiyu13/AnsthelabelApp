@@ -16,8 +16,11 @@ class TransactionService {
     return data.map(TransactionSummary.fromJson).toList();
   }
 
-  Future<TransactionDetail> detail(String invoice) async {
-    final json = await _api.get('/transactions/$invoice');
+  // The server only answers for the buyer's own WhatsApp number (no_telp).
+  Future<TransactionDetail> detail(String invoice,
+      {required String phone}) async {
+    final json =
+        await _api.get('/transactions/$invoice', query: {'no_telp': phone});
     return TransactionDetail.fromJson(json['data'] as Map<String, dynamic>);
   }
 
@@ -25,18 +28,20 @@ class TransactionService {
     required String invoice,
     required List<int> bytes,
     required String filename,
+    required String phone,
   }) async {
     final json = await _api.multipart(
       '/transactions/$invoice/upload-payment',
       field: 'bukti_pembayaran',
       filename: filename,
       bytes: bytes,
+      fields: {'no_telp': phone},
     );
     final data = json['data'] as Map<String, dynamic>? ?? const {};
     return data['bukti_pembayaran_url'] as String? ?? '';
   }
 
-  Future<void> cancel(String invoice) async {
-    await _api.post('/transactions/$invoice/cancel');
+  Future<void> cancel(String invoice, {required String phone}) async {
+    await _api.post('/transactions/$invoice/cancel', body: {'no_telp': phone});
   }
 }
