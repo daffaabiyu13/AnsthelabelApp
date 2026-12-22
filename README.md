@@ -86,8 +86,8 @@ Fitur ini memakai [DeepAR](https://www.deepar.ai), SDK berbayar dengan kuota gra
 
 ### Memasang kunci lisensi
 
-1. Buat akun di [developer.deepar.ai](https://developer.deepar.ai), lalu **Projects → New Project**.
-2. Di proyek itu pilih **+ ADD APP → Android App**, isi App ID `id.my.ansthelabel.ansthelabel`, lalu **Copy SDK Key**.
+1. Buat akun di [developer.deepar.ai](https://developer.deepar.ai/signup), buka **Projects → + New Project**, dan biarkan penggeser **Users per month** di 10 untuk paket gratis.
+2. Di proyek itu tekan **+ ADD APP** pada baris **Android App**, isi App ID `id.my.ansthelabel.ansthelabel`, tekan **Continue**, lalu **Copy SDK Key**.
 3. Salin contoh berkasnya dan isi kuncinya di baris `licenseKey=`:
 
    ```bash
