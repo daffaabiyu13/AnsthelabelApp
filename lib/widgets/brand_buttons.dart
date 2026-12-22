@@ -123,7 +123,9 @@ class HighlightButton extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(label),
+            Flexible(
+              child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+            ),
             const SizedBox(width: 8),
             const Icon(Icons.arrow_forward, size: 18),
           ],

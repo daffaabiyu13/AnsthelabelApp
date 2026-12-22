@@ -581,26 +581,43 @@ class _PromoCard extends StatelessWidget {
                 ),
               ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(22, 22, 150, 22),
+              // Text keeps clear of the photo on the right; the button may
+              // run over the photo's faded edge so it fits on 360 dp phones.
+              padding: const EdgeInsets.fromLTRB(22, 22, 22, 22),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    slide.title,
-                    style: TextStyle(
-                      color: fg,
-                      fontSize: 26,
-                      height: 1.08,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    slide.subtitle,
-                    style: TextStyle(
-                      color: fg.withValues(alpha: 0.8),
-                      fontSize: 12,
-                      height: 1.4,
+                  LayoutBuilder(
+                    builder: (context, box) => Padding(
+                      padding:
+                          EdgeInsets.only(right: box.maxWidth < 240 ? 90 : 128),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            slide.title,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: fg,
+                              fontSize: 26,
+                              height: 1.08,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            slide.subtitle,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: fg.withValues(alpha: 0.8),
+                              fontSize: 12,
+                              height: 1.4,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                   const Spacer(),
