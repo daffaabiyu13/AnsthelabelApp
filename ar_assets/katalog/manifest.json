@@ -19,7 +19,7 @@
    "satuan": "sentimeter",
    "node": "Hijab_01",
    "material": "Kain_01",
-   "segitiga": 7799,
+   "segitiga": 7800,
    "warna": [
     {
      "nama": "Khaki",
@@ -50,7 +50,7 @@
    "bahan": "Sifon",
    "jenis": "hijab",
    "gaya": "Tertutup di depan, ujung terurai",
-   "motif": "daun",
+   "motif": "garis daun",
    "sumber_bentuk": "nama dan deskripsi",
    "sdk": "DeepAR atau Lens Studio",
    "file": {

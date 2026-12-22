@@ -23,11 +23,12 @@ Kolom Dasar menunjukkan sumber bentuknya:
 - **foto**: gaya pakai mengikuti foto produk di katalog.
 - **foto kain**: foto hanya memperlihatkan kain terlipat, jadi cara pakainya contoh.
 - **contoh**: foto di katalog belum menampilkan barang aslinya, jadi bentuk dan motif dibuat dari nama dan deskripsi.
+  Khusus produk 2, motif garis daunnya mengikuti hijab yang dipakai di foto produk 9.
 
 | ID | Produk | File | Bentuk | Dasar |
 |---|---|---|---|---|
 | 1 | Scarf Hijab Polos | `01_scarf_hijab_polos` | Ujung disilang ke kedua bahu | contoh |
-| 2 | Scarf Hijab Motif | `02_scarf_hijab_motif` | Tertutup di depan, ujung terurai, motif daun | contoh |
+| 2 | Scarf Hijab Motif | `02_scarf_hijab_motif` | Tertutup di depan, ujung terurai, motif garis daun | contoh |
 | 3 | Pashmina Polos | `03_pashmina_polos` | Menutup dada, ujung ke belakang bahu | contoh |
 | 4 | Pashmina Motif | `04_pashmina_motif` | Panel depan lebar, disemat di bahu, motif abstrak | contoh |
 | 5 | Bergo Polos | `05_bergo_polos` | Bergo dengan pet | contoh |
