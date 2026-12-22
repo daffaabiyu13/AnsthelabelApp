@@ -1,0 +1,631 @@
+{
+ "versi": 1,
+ "catatan": "Warna dikalikan ke tekstur dasar (base color putih berbayang). kode hex sama dengan kode_hex di katalog.",
+ "occluder": "hijab/kepala_occluder.glb",
+ "produk": [
+  {
+   "produk_id": 1,
+   "nama": "Scarf Hijab Polos",
+   "kategori": "Scarf",
+   "bahan": "Katun",
+   "jenis": "hijab",
+   "gaya": "Ujung disilang ke kedua bahu",
+   "motif": null,
+   "sumber_bentuk": "nama dan deskripsi",
+   "sdk": "DeepAR atau Lens Studio",
+   "file": {
+    "glb": "hijab/01_scarf_hijab_polos.glb"
+   },
+   "satuan": "sentimeter",
+   "node": "Hijab_01",
+   "material": "Kain_01",
+   "segitiga": 7799,
+   "warna": [
+    {
+     "nama": "Khaki",
+     "hex": "#BDB76B"
+    },
+    {
+     "nama": "Putih",
+     "hex": "#FFFFFF"
+    },
+    {
+     "nama": "Orange Red",
+     "hex": "#FF4500"
+    },
+    {
+     "nama": "Crimson",
+     "hex": "#DC143C"
+    },
+    {
+     "nama": "Magenta",
+     "hex": "#C71585"
+    }
+   ]
+  },
+  {
+   "produk_id": 2,
+   "nama": "Scarf Hijab Motif",
+   "kategori": "Scarf",
+   "bahan": "Sifon",
+   "jenis": "hijab",
+   "gaya": "Tertutup di depan, ujung terurai",
+   "motif": "daun",
+   "sumber_bentuk": "nama dan deskripsi",
+   "sdk": "DeepAR atau Lens Studio",
+   "file": {
+    "glb": "hijab/02_scarf_hijab_motif.glb"
+   },
+   "satuan": "sentimeter",
+   "node": "Hijab_02",
+   "material": "Kain_02",
+   "segitiga": 7799,
+   "warna": [
+    {
+     "nama": "Cokelat Tua",
+     "hex": "#A52A2A"
+    },
+    {
+     "nama": "Dark Turquoise",
+     "hex": "#00CED1"
+    },
+    {
+     "nama": "Silver",
+     "hex": "#C0C0C0"
+    },
+    {
+     "nama": "Lime Green",
+     "hex": "#32CD32"
+    },
+    {
+     "nama": "Blue",
+     "hex": "#0000FF"
+    }
+   ]
+  },
+  {
+   "produk_id": 3,
+   "nama": "Pashmina Polos",
+   "kategori": "Pashmina",
+   "bahan": "Jersey",
+   "jenis": "hijab",
+   "gaya": "Menutup dada, ujung ke belakang bahu",
+   "motif": null,
+   "sumber_bentuk": "nama dan deskripsi",
+   "sdk": "DeepAR atau Lens Studio",
+   "file": {
+    "glb": "hijab/03_pashmina_polos.glb"
+   },
+   "satuan": "sentimeter",
+   "node": "Hijab_03",
+   "material": "Kain_03",
+   "segitiga": 7800,
+   "warna": [
+    {
+     "nama": "Yellow Green",
+     "hex": "#9ACD32"
+    },
+    {
+     "nama": "Hitam",
+     "hex": "#000000"
+    },
+    {
+     "nama": "Forest Green",
+     "hex": "#228B22"
+    },
+    {
+     "nama": "Steel Blue",
+     "hex": "#4682B4"
+    },
+    {
+     "nama": "Turquoise",
+     "hex": "#40E0D0"
+    }
+   ]
+  },
+  {
+   "produk_id": 4,
+   "nama": "Pashmina Motif",
+   "kategori": "Pashmina",
+   "bahan": "Voal",
+   "jenis": "hijab",
+   "gaya": "Panel depan lebar, disemat di bahu",
+   "motif": "abstrak",
+   "sumber_bentuk": "nama dan deskripsi",
+   "sdk": "DeepAR atau Lens Studio",
+   "file": {
+    "glb": "hijab/04_pashmina_motif.glb"
+   },
+   "satuan": "sentimeter",
+   "node": "Hijab_04",
+   "material": "Kain_04",
+   "segitiga": 7800,
+   "warna": [
+    {
+     "nama": "Pink",
+     "hex": "#FFC0CB"
+    },
+    {
+     "nama": "Light Pink",
+     "hex": "#FFB6C1"
+    },
+    {
+     "nama": "Tan",
+     "hex": "#D2B48C"
+    },
+    {
+     "nama": "Sea Green",
+     "hex": "#2E8B57"
+    },
+    {
+     "nama": "Abu-Abu",
+     "hex": "#808080"
+    }
+   ]
+  },
+  {
+   "produk_id": 5,
+   "nama": "Bergo Polos",
+   "kategori": "Bergo",
+   "bahan": "Silk Satin",
+   "jenis": "hijab",
+   "gaya": "Bergo dengan pet",
+   "motif": null,
+   "sumber_bentuk": "nama dan deskripsi",
+   "sdk": "DeepAR atau Lens Studio",
+   "file": {
+    "glb": "hijab/05_bergo_polos.glb"
+   },
+   "satuan": "sentimeter",
+   "node": "Hijab_05",
+   "material": "Kain_05",
+   "segitiga": 7800,
+   "warna": [
+    {
+     "nama": "Hot Pink",
+     "hex": "#FF69B4"
+    },
+    {
+     "nama": "Beige",
+     "hex": "#FFE4C4"
+    },
+    {
+     "nama": "Gold",
+     "hex": "#FFD700"
+    },
+    {
+     "nama": "Firebrick",
+     "hex": "#B22222"
+    },
+    {
+     "nama": "Kuning Muda",
+     "hex": "#F0E68C"
+    }
+   ]
+  },
+  {
+   "produk_id": 6,
+   "nama": "Bergo Motif",
+   "kategori": "Bergo",
+   "bahan": "Crepe",
+   "jenis": "hijab",
+   "gaya": "Bergo dengan pet",
+   "motif": "bunga kecil",
+   "sumber_bentuk": "nama dan deskripsi",
+   "sdk": "DeepAR atau Lens Studio",
+   "file": {
+    "glb": "hijab/06_bergo_motif.glb"
+   },
+   "satuan": "sentimeter",
+   "node": "Hijab_06",
+   "material": "Kain_06",
+   "segitiga": 7799,
+   "warna": [
+    {
+     "nama": "Lemon Chiffon",
+     "hex": "#FFFFE0"
+    },
+    {
+     "nama": "Orange",
+     "hex": "#FFA500"
+    },
+    {
+     "nama": "Peach",
+     "hex": "#FFDAB9"
+    },
+    {
+     "nama": "Putih Gading",
+     "hex": "#F5F5F5"
+    },
+    {
+     "nama": "Royal Blue",
+     "hex": "#4169E1"
+    }
+   ]
+  },
+  {
+   "produk_id": 7,
+   "nama": "Sleveless Round Neck",
+   "kategori": "Dress",
+   "bahan": "Linen",
+   "jenis": "pakaian",
+   "gaya": "Tanpa lengan, leher bulat",
+   "motif": null,
+   "sumber_bentuk": "nama dan deskripsi",
+   "sdk": "Lens Studio / Camera Kit",
+   "file": {
+    "glb": "pakaian/07_sleveless_round_neck.glb",
+    "fbx": "pakaian/07_sleveless_round_neck.fbx"
+   },
+   "satuan": "glb: meter, fbx: sentimeter",
+   "node": "Pakaian_07",
+   "material": "Kain_07",
+   "segitiga": 7972,
+   "warna": [
+    {
+     "nama": "Light Sky Blue",
+     "hex": "#87CEFA"
+    },
+    {
+     "nama": "Light Khaki",
+     "hex": "#F0E68C"
+    },
+    {
+     "nama": "Light Green",
+     "hex": "#90EE90"
+    },
+    {
+     "nama": "Green Yellow",
+     "hex": "#ADFF2F"
+    },
+    {
+     "nama": "Slate Blue",
+     "hex": "#6A5ACD"
+    }
+   ]
+  },
+  {
+   "produk_id": 8,
+   "nama": "Sleveless Turtle Neck",
+   "kategori": "Dress",
+   "bahan": "Rajut",
+   "jenis": "pakaian",
+   "gaya": "Tanpa lengan, kerah tinggi dilipat",
+   "motif": null,
+   "sumber_bentuk": "nama dan deskripsi",
+   "sdk": "Lens Studio / Camera Kit",
+   "file": {
+    "glb": "pakaian/08_sleveless_turtle_neck.glb",
+    "fbx": "pakaian/08_sleveless_turtle_neck.fbx"
+   },
+   "satuan": "glb: meter, fbx: sentimeter",
+   "node": "Pakaian_08",
+   "material": "Kain_08",
+   "segitiga": 7540,
+   "warna": [
+    {
+     "nama": "Blue",
+     "hex": "#0000FF"
+    },
+    {
+     "nama": "Crimson",
+     "hex": "#DC143C"
+    },
+    {
+     "nama": "Silver",
+     "hex": "#C0C0C0"
+    },
+    {
+     "nama": "Orange Red",
+     "hex": "#FF4500"
+    },
+    {
+     "nama": "Tan",
+     "hex": "#D2B48C"
+    }
+   ]
+  },
+  {
+   "produk_id": 9,
+   "nama": "Kutton Strip Knitwear",
+   "kategori": "Outer",
+   "bahan": "Wolpeach",
+   "jenis": "pakaian",
+   "gaya": "Lengan panjang, garis tone on tone, manset rib",
+   "motif": "garis",
+   "sumber_bentuk": "nama dan deskripsi",
+   "sdk": "Lens Studio / Camera Kit",
+   "file": {
+    "glb": "pakaian/09_kutton_strip_knitwear.glb",
+    "fbx": "pakaian/09_kutton_strip_knitwear.fbx"
+   },
+   "satuan": "glb: meter, fbx: sentimeter",
+   "node": "Pakaian_09",
+   "material": "Kain_09",
+   "segitiga": 6720,
+   "warna": [
+    {
+     "nama": "Cokelat Tua",
+     "hex": "#A52A2A"
+    },
+    {
+     "nama": "Hot Pink",
+     "hex": "#FF69B4"
+    },
+    {
+     "nama": "Lemon Chiffon",
+     "hex": "#FFFFE0"
+    },
+    {
+     "nama": "Dark Turquoise",
+     "hex": "#00CED1"
+    },
+    {
+     "nama": "Forest Green",
+     "hex": "#228B22"
+    }
+   ]
+  },
+  {
+   "produk_id": 10,
+   "nama": "Savana Cardigan",
+   "kategori": "Outer",
+   "bahan": "Maxmara",
+   "jenis": "pakaian",
+   "gaya": "Longgar, bukaan depan, saku tempel, 4 kancing",
+   "motif": null,
+   "sumber_bentuk": "nama dan deskripsi",
+   "sdk": "Lens Studio / Camera Kit",
+   "file": {
+    "glb": "pakaian/10_savana_cardigan.glb",
+    "fbx": "pakaian/10_savana_cardigan.fbx"
+   },
+   "satuan": "glb: meter, fbx: sentimeter",
+   "node": "Pakaian_10",
+   "material": "Kain_10",
+   "segitiga": 6868,
+   "warna": [
+    {
+     "nama": "Putih",
+     "hex": "#FFFFFF"
+    },
+    {
+     "nama": "Beige",
+     "hex": "#FFE4C4"
+    },
+    {
+     "nama": "Gold",
+     "hex": "#FFD700"
+    },
+    {
+     "nama": "Firebrick",
+     "hex": "#B22222"
+    },
+    {
+     "nama": "Khaki",
+     "hex": "#BDB76B"
+    }
+   ]
+  },
+  {
+   "produk_id": 11,
+   "nama": "Hijab Segi Empat Coklat",
+   "kategori": "Scarf",
+   "bahan": "Katun",
+   "jenis": "hijab",
+   "gaya": "Dimasukkan ke dalam kerah baju",
+   "motif": null,
+   "sumber_bentuk": "foto produk",
+   "sdk": "DeepAR atau Lens Studio",
+   "file": {
+    "glb": "hijab/11_hijab_segi_empat_coklat.glb"
+   },
+   "satuan": "sentimeter",
+   "node": "Hijab_11",
+   "material": "Kain_11",
+   "segitiga": 7800,
+   "warna": [
+    {
+     "nama": "Cokelat Tua",
+     "hex": "#A52A2A"
+    }
+   ]
+  },
+  {
+   "produk_id": 12,
+   "nama": "Pashmina Rayon Bamboo Tencel",
+   "kategori": "Pashmina",
+   "bahan": "Katun",
+   "jenis": "hijab",
+   "gaya": "Dimasukkan ke dalam kerah baju",
+   "motif": null,
+   "sumber_bentuk": "foto produk",
+   "sdk": "DeepAR atau Lens Studio",
+   "file": {
+    "glb": "hijab/12_pashmina_rayon_bamboo_tencel.glb"
+   },
+   "satuan": "sentimeter",
+   "node": "Hijab_12",
+   "material": "Kain_12",
+   "segitiga": 7800,
+   "warna": [
+    {
+     "nama": "Hitam",
+     "hex": "#000000"
+    }
+   ]
+  },
+  {
+   "produk_id": 13,
+   "nama": "Pashmina Rayon Cooltech",
+   "kategori": "Pashmina",
+   "bahan": "Katun",
+   "jenis": "hijab",
+   "gaya": "Panel panjang di satu bahu",
+   "motif": null,
+   "sumber_bentuk": "foto produk",
+   "sdk": "DeepAR atau Lens Studio",
+   "file": {
+    "glb": "hijab/13_pashmina_rayon_cooltech.glb"
+   },
+   "satuan": "sentimeter",
+   "node": "Hijab_13",
+   "material": "Kain_13",
+   "segitiga": 7800,
+   "warna": [
+    {
+     "nama": "Cokelat Tua",
+     "hex": "#A52A2A"
+    },
+    {
+     "nama": "Tan",
+     "hex": "#D2B48C"
+    },
+    {
+     "nama": "Khaki",
+     "hex": "#BDB76B"
+    }
+   ]
+  },
+  {
+   "produk_id": 14,
+   "nama": "Pashmina Kaos Oval",
+   "kategori": "Pashmina",
+   "bahan": "Jersey",
+   "jenis": "hijab",
+   "gaya": "Ujung oval di satu bahu",
+   "motif": null,
+   "sumber_bentuk": "foto produk",
+   "sdk": "DeepAR atau Lens Studio",
+   "file": {
+    "glb": "hijab/14_pashmina_kaos_oval.glb"
+   },
+   "satuan": "sentimeter",
+   "node": "Hijab_14",
+   "material": "Kain_14",
+   "segitiga": 7799,
+   "warna": [
+    {
+     "nama": "Peach",
+     "hex": "#FFDAB9"
+    }
+   ]
+  },
+  {
+   "produk_id": 15,
+   "nama": "Pashmina Viscose Modal",
+   "kategori": "Pashmina",
+   "bahan": "Katun",
+   "jenis": "hijab",
+   "gaya": "Dimasukkan ke dalam kerah baju",
+   "motif": null,
+   "sumber_bentuk": "foto produk",
+   "sdk": "DeepAR atau Lens Studio",
+   "file": {
+    "glb": "hijab/15_pashmina_viscose_modal.glb"
+   },
+   "satuan": "sentimeter",
+   "node": "Hijab_15",
+   "material": "Kain_15",
+   "segitiga": 7799,
+   "warna": [
+    {
+     "nama": "Hitam",
+     "hex": "#000000"
+    }
+   ]
+  },
+  {
+   "produk_id": 16,
+   "nama": "Pashmina Instant Oval Tencel",
+   "kategori": "Pashmina",
+   "bahan": "Katun",
+   "jenis": "hijab",
+   "gaya": "Dimasukkan ke dalam kerah baju",
+   "motif": null,
+   "sumber_bentuk": "foto produk",
+   "sdk": "DeepAR atau Lens Studio",
+   "file": {
+    "glb": "hijab/16_pashmina_instant_oval_tencel.glb"
+   },
+   "satuan": "sentimeter",
+   "node": "Hijab_16",
+   "material": "Kain_16",
+   "segitiga": 7800,
+   "warna": [
+    {
+     "nama": "Beige",
+     "hex": "#FFE4C4"
+    }
+   ]
+  },
+  {
+   "produk_id": 17,
+   "nama": "Segi Empat Paris Jadul",
+   "kategori": "Scarf",
+   "bahan": "Voal",
+   "jenis": "hijab",
+   "gaya": "Satu ujung ke bahu, satu di depan",
+   "motif": null,
+   "sumber_bentuk": "foto kain",
+   "sdk": "DeepAR atau Lens Studio",
+   "file": {
+    "glb": "hijab/17_segi_empat_paris_jadul.glb"
+   },
+   "satuan": "sentimeter",
+   "node": "Hijab_17",
+   "material": "Kain_17",
+   "segitiga": 7800,
+   "warna": [
+    {
+     "nama": "Cokelat Tua",
+     "hex": "#A52A2A"
+    },
+    {
+     "nama": "Tan",
+     "hex": "#D2B48C"
+    },
+    {
+     "nama": "Khaki",
+     "hex": "#BDB76B"
+    },
+    {
+     "nama": "Light Khaki",
+     "hex": "#F0E68C"
+    },
+    {
+     "nama": "Peach",
+     "hex": "#FFDAB9"
+    },
+    {
+     "nama": "Light Pink",
+     "hex": "#FFB6C1"
+    }
+   ]
+  },
+  {
+   "produk_id": 18,
+   "nama": "Segi Empat Syarifa Basic Square Premium",
+   "kategori": "Scarf",
+   "bahan": "Wolpeach",
+   "jenis": "hijab",
+   "gaya": "Menutup dada penuh",
+   "motif": null,
+   "sumber_bentuk": "foto kain",
+   "sdk": "DeepAR atau Lens Studio",
+   "file": {
+    "glb": "hijab/18_segi_empat_syarifa_basic_square_premium.glb"
+   },
+   "satuan": "sentimeter",
+   "node": "Hijab_18",
+   "material": "Kain_18",
+   "segitiga": 7800,
+   "warna": [
+    {
+     "nama": "Khaki",
+     "hex": "#BDB76B"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,84 @@
+# Katalog 3D AnstheLabel
+
+Satu model 3D untuk setiap produk di katalog (18 produk, 65 pilihan warna), disiapkan untuk
+fitur "Coba Warna" dengan SDK AR. Belum dipakai oleh aplikasi dan tidak ikut dibundel oleh Flutter.
+
+![Semua produk](preview_katalog.jpg)
+
+| File | Isi |
+|---|---|
+| `katalog_viewer.html` | Pratinjau semua produk dan warnanya, buka di browser (tidak perlu internet) |
+| `hijab/*.glb` | 14 hijab untuk DeepAR atau Lens Studio, satuan sentimeter |
+| `hijab/kepala_occluder.glb` | Kepala tak terlihat supaya sisi belakang hijab tertutup wajah pengguna |
+| `pakaian/*.fbx` | 4 pakaian untuk Lens Studio, satuan sentimeter, tekstur sudah di dalam file |
+| `pakaian/*.glb` | Pakaian yang sama dalam meter, untuk penampil 3D biasa |
+| `manifest.json` | Hubungan `produk_id` ke file, node, material, dan `kode_hex` |
+
+Setiap model paling banyak 7.972 segitiga, dengan satu material dan dua tekstur (warna 1024 atau 2048 px, normal 2048 px).
+
+## Daftar model
+
+Kolom Dasar menunjukkan sumber bentuknya:
+
+- **foto**: gaya pakai mengikuti foto produk di katalog.
+- **foto kain**: foto hanya memperlihatkan kain terlipat, jadi cara pakainya contoh.
+- **contoh**: foto di katalog belum menampilkan barang aslinya, jadi bentuk dan motif dibuat dari nama dan deskripsi.
+
+| ID | Produk | File | Bentuk | Dasar |
+|---|---|---|---|---|
+| 1 | Scarf Hijab Polos | `01_scarf_hijab_polos` | Ujung disilang ke kedua bahu | contoh |
+| 2 | Scarf Hijab Motif | `02_scarf_hijab_motif` | Tertutup di depan, ujung terurai, motif daun | contoh |
+| 3 | Pashmina Polos | `03_pashmina_polos` | Menutup dada, ujung ke belakang bahu | contoh |
+| 4 | Pashmina Motif | `04_pashmina_motif` | Panel depan lebar, disemat di bahu, motif abstrak | contoh |
+| 5 | Bergo Polos | `05_bergo_polos` | Bergo dengan pet | contoh |
+| 6 | Bergo Motif | `06_bergo_motif` | Bergo dengan pet, motif bunga kecil | contoh |
+| 7 | Sleveless Round Neck | `07_sleveless_round_neck` | Tanpa lengan, leher bulat | contoh |
+| 8 | Sleveless Turtle Neck | `08_sleveless_turtle_neck` | Tanpa lengan, kerah tinggi dilipat | contoh |
+| 9 | Kutton Strip Knitwear | `09_kutton_strip_knitwear` | Lengan panjang, garis tone on tone, manset rib | contoh |
+| 10 | Savana Cardigan | `10_savana_cardigan` | Longgar, bukaan depan, saku tempel, 4 kancing | contoh |
+| 11 | Hijab Segi Empat Coklat | `11_hijab_segi_empat_coklat` | Dimasukkan ke dalam kerah baju | foto |
+| 12 | Pashmina Rayon Bamboo Tencel | `12_pashmina_rayon_bamboo_tencel` | Dimasukkan ke dalam kerah baju | foto |
+| 13 | Pashmina Rayon Cooltech | `13_pashmina_rayon_cooltech` | Panel panjang di satu bahu | foto |
+| 14 | Pashmina Kaos Oval | `14_pashmina_kaos_oval` | Ujung oval di satu bahu | foto |
+| 15 | Pashmina Viscose Modal | `15_pashmina_viscose_modal` | Dimasukkan ke dalam kerah baju | foto |
+| 16 | Pashmina Instant Oval Tencel | `16_pashmina_instant_oval_tencel` | Dimasukkan ke dalam kerah baju | foto |
+| 17 | Segi Empat Paris Jadul | `17_segi_empat_paris_jadul` | Satu ujung ke bahu, satu di depan | foto kain |
+| 18 | Segi Empat Syarifa Basic Square Premium | `18_segi_empat_syarifa_basic_square_premium` | Menutup dada penuh | foto kain |
+
+## Warna
+
+Tekstur dasar berwarna putih dengan bayangan lipatan, jadi satu model cukup untuk semua warna:
+kalikan `kode_hex` ke warna dasar material. Motif ikut berubah dalam nada yang sama.
+
+- Hitam murni (`#000000`) menghilangkan lipatan. Pakai sekitar `#1C1C1C` di AR.
+- `kode_hex` di database perlu dicocokkan dengan kain asli. Contohnya Cokelat Tua `#A52A2A` tampil merah bata.
+
+## Hijab di DeepAR Studio
+
+1. Impor `kepala_occluder.glb` dan hijab yang dipakai ke bawah node yang mengikuti kepala.
+2. Occluder: shader Unlit Color, matikan Color Write dan Alpha Write.
+3. Hijab: matikan culling supaya sisi dalam kain terlihat.
+4. Satu effect bisa memuat beberapa hijab. Setiap node punya nama sendiri (`Hijab_01`, `Hijab_02`, dan seterusnya),
+   jadi bisa ditampilkan atau disembunyikan dari Flutter dengan `changeParameter`
+   (component `''`, parameter `enabled`, nilai `true` atau `false`).
+5. Ganti warna dengan `changeParameter` pada component `MeshRenderer`. Nama parameter warnanya ada di file `.json` milik shader.
+
+Hijab 11, 12, 15, dan 16 dimasukkan ke dalam kerah, jadi ujung bawahnya berhenti di leher.
+
+## Pakaian di Lens Studio
+
+DeepAR hanya melacak wajah, jadi pakaian memakai Lens Studio dan Camera Kit.
+
+1. Tambahkan Full Body Mesh, lalu isi External Mesh dengan file `.fbx`.
+2. External Mesh Pose: A-Pose. Matching Mode: Proximity.
+3. Untuk sweater dan kardigan (09, 10), naikkan External Mesh Max Distance dan Max Count,
+   dan matikan Left/Right Hand Geometry.
+4. Hijab juga bisa dipakai di sini. Biarkan "Convert meters to centimeters" mati karena filenya sudah sentimeter.
+
+## Yang sudah dan belum diuji
+
+Sudah: format glTF, ukuran, occluder tidak menembus kain, wajah tidak tertutup kain, dan pakaian tidak menembus
+tubuh acuan A-Pose dari Snap. Belum: DeepAR Studio, Lens Studio, dan ponsel. Posisi di wajah mungkin perlu digeser sedikit.
+
+Kepala occluder dan manekin di penampil dibuat dari Human Base Meshes milik Blender (CC0). Tidak ada mesh milik DeepAR
+atau Snap di folder ini.
