@@ -1,8 +1,17 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+// Licence key for the colour try-on. It must not be public, so the file is not in git, see
+// deepar.properties.example. Without a key the app hides the try-on button.
+val deepArLicenseKey: String = Properties().apply {
+    val file = rootProject.file("deepar.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}.getProperty("licenseKey", "").trim().trim('"', '\'')
 
 android {
     namespace = "id.my.ansthelabel.ansthelabel"
@@ -27,6 +36,11 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        buildConfigField("String", "DEEPAR_LICENSE_KEY", "\"$deepArLicenseKey\"")
+    }
+
+    buildFeatures {
+        buildConfig = true
     }
 
     buildTypes {
@@ -46,4 +60,10 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    implementation("ai.deepar.ar:DeepAR:5.6.22")
+    implementation("androidx.camera:camera-camera2:1.5.3")
+    implementation("androidx.camera:camera-lifecycle:1.5.3")
 }

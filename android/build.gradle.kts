@@ -2,6 +2,9 @@ allprojects {
     repositories {
         google()
         mavenCentral()
+        maven("https://sdk.developer.deepar.ai/maven-android-repository/releases/") {
+            content { includeGroup("ai.deepar.ar") }
+        }
     }
 }
 

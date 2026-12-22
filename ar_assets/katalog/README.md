@@ -1,7 +1,8 @@
 # Katalog 3D AnstheLabel
 
-Satu model 3D untuk setiap produk di katalog (18 produk, 65 pilihan warna), disiapkan untuk
-fitur "Coba Warna" dengan SDK AR. Belum dipakai oleh aplikasi dan tidak ikut dibundel oleh Flutter.
+Satu model 3D untuk setiap produk di katalog (18 produk, 65 pilihan warna) untuk fitur "Coba Warna".
+Ke-14 hijabnya sudah menjadi effect DeepAR di `assets/effects/` dan dipakai aplikasi. Pakaiannya belum
+dipakai. File di folder ini sendiri tidak ikut dibundel oleh Flutter.
 
 ![Semua produk](preview_katalog.jpg)
 
@@ -56,15 +57,27 @@ kalikan `kode_hex` ke warna dasar material. Motif ikut berubah dalam nada yang s
 
 ## Hijab di DeepAR Studio
 
-1. Impor `kepala_occluder.glb` dan hijab yang dipakai ke bawah node yang mengikuti kepala.
-2. Occluder: shader Unlit Color, matikan Color Write dan Alpha Write.
-3. Hijab: matikan culling supaya sisi dalam kain terlihat.
-4. Satu effect bisa memuat beberapa hijab. Setiap node punya nama sendiri (`Hijab_01`, `Hijab_02`, dan seterusnya),
-   jadi bisa ditampilkan atau disembunyikan dari Flutter dengan `changeParameter`
-   (component `''`, parameter `enabled`, nilai `true` atau `false`).
-5. Ganti warna dengan `changeParameter` pada component `MeshRenderer`. Nama parameter warnanya ada di file `.json` milik shader.
+Effect yang dipakai aplikasi ada di `assets/effects/`, satu file per produk. Isinya:
 
-Hijab 11, 12, 15, dan 16 dimasukkan ke dalam kerah, jadi ujung bawahnya berhenti di leher.
+| Node | Isi |
+|---|---|
+| `Kepala_Occluder` | Kepala tak terlihat, menutup sisi belakang hijab. Shader Unlit Color, Color Write dan Alpha Write mati |
+| `Jendela_Occluder` | Bidang tak terlihat di depan wajah supaya kain tidak menutup dahi, pipi, dan dagu. Material sama |
+| `Hijab_01` dan seterusnya | Kainnya. Shader Unlit Texture Color dengan tekstur `warna`, culling mati |
+
+Kainnya sedikit berbeda dari `.glb` di folder ini: tepi wajahnya disesuaikan dengan pelacakan DeepAR, sisi dan
+puncaknya lebih tebal supaya rambut tertutup, dan celah di lipatan leher nomor 3 ditutup.
+
+DeepAR hanya mengikuti kepala, bukan baju. Karena itu produk 11, 12, 15, dan 16, yang di katalog dimasukkan ke dalam
+kerah, di dalam effect memakai bentuk nomor 1, 3, 3, dan 14 yang menutup leher.
+
+Membuat effect untuk produk baru:
+
+1. Impor `kepala_occluder.glb` dan hijabnya langsung di bawah node Root, yang mengikuti kepala. Atur material seperti tabel di atas.
+2. Beri nama node kainnya `Hijab_<id produk, dua angka>`. Studio menamainya menurut nama file, jadi harus diganti.
+3. Ekspor ke `assets/effects/hijab_<id produk, dua angka>.deepar`.
+
+Aplikasi mengganti warna lewat component `MeshRenderer`, parameter `u_color`.
 
 ## Pakaian di Lens Studio
 
@@ -79,7 +92,8 @@ DeepAR hanya melacak wajah, jadi pakaian memakai Lens Studio dan Camera Kit.
 ## Yang sudah dan belum diuji
 
 Sudah: format glTF, ukuran, occluder tidak menembus kain, wajah tidak tertutup kain, dan pakaian tidak menembus
-tubuh acuan A-Pose dari Snap. Belum: DeepAR Studio, Lens Studio, dan ponsel. Posisi di wajah mungkin perlu digeser sedikit.
+tubuh acuan A-Pose dari Snap. Ke-14 effect hijab juga sudah dilihat di pratinjau DeepAR Studio dengan video contohnya.
+Belum: hijab di kamera ponsel (perlu kunci lisensi DeepAR) dan pakaian di Lens Studio.
 
 Kepala occluder dan manekin di penampil dibuat dari Human Base Meshes milik Blender (CC0). Tidak ada mesh milik DeepAR
 atau Snap di folder ini.

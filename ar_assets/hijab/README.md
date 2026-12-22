@@ -1,7 +1,7 @@
 # Aset 3D hijab untuk SDK AR
 
-Model hijab instan/bergo polos untuk fitur "Coba Warna". Belum dipakai oleh aplikasi
-dan tidak ikut dibundel oleh Flutter (tidak terdaftar di `pubspec.yaml`).
+Model contoh pertama: hijab instan/bergo polos. Fitur "Coba Warna" di aplikasi memakai model di
+[`ar_assets/katalog/`](../katalog/README.md), bukan yang ini. Tidak ikut dibundel oleh Flutter.
 
 | File | Untuk |
 |---|---|
@@ -20,5 +20,5 @@ dan tidak ikut dibundel oleh Flutter (tidak terdaftar di `pubspec.yaml`).
 2. Material `Occluder`: pakai shader Unlit Color, matikan Color Write dan Alpha Write.
 3. Material `HijabFabric`: matikan culling supaya sisi dalam kain terlihat.
 4. Uji di preview, lalu ekspor effect.
-5. Di Flutter, ganti warna dengan `changeParameter` (component `MeshRenderer`, nilai `Vector4`).
-   Nama parameter warna ada di file `.json` milik shader yang dipilih.
+5. Dari aplikasi, warna diganti lewat component `MeshRenderer`. Dengan shader Unlit Texture Color nama
+   parameternya `u_color`.

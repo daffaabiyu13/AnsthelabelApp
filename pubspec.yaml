@@ -21,7 +21,12 @@ dependencies:
   http_parser: ^4.0.2
 
 dev_dependencies:
+  flutter_test:
+    sdk: flutter
   flutter_lints: ^4.0.0
 
 flutter:
   uses-material-design: true
+  assets:
+    # Hijabs for the colour try-on, one file per product (the number is produk_id).
+    - assets/effects/

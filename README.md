@@ -11,6 +11,7 @@ Desain mengikuti bahasa visual website: warna primer `#560024` (marun), aksen `#
 - **Beranda** — hero banner otomatis, best product, new arrival carousel, brand story.
 - **Katalog** — pencarian, filter (kategori, bahan, warna, ukuran, rentang harga, stok, best product), sortir, pagination.
 - **Detail produk** — galeri foto, pilih warna & ukuran, kuantitas, tombol add-to-cart persisten.
+- **Coba Warna** — hijab 3D di wajah pelanggan lewat kamera depan, warnanya bisa diganti langsung (14 produk hijab, Android).
 - **Keranjang** — persist ke `SharedPreferences`, edit kuantitas, hapus item.
 - **Checkout** — form pengiriman, pilih ekspedisi & metode pembayaran, validasi voucher, ringkasan total realtime.
 - **Konfirmasi pesanan** — invoice + instruksi transfer + tombol copy nomor rekening.
@@ -24,12 +25,17 @@ lib/
 ├── main.dart
 ├── theme/          # AppTheme, AppColors (palet brand)
 ├── models/         # Product, ProductDetail, FilterOptions, CartItem, Checkout, Transaction
-├── services/       # ApiClient + ProductService, CheckoutService, TransactionService
+├── services/       # ApiClient + ProductService, CheckoutService, TransactionService, TryOnService (DeepAR)
 ├── providers/      # CartProvider, CustomerProvider (SharedPreferences)
-├── screens/        # Home, Collection, ProductDetail, Cart, Checkout, OrderSuccess, TransactionDetail, TransactionHistory
+├── screens/        # Home, Collection, ProductDetail, TryOn, Cart, Checkout, OrderSuccess, TransactionDetail, TransactionHistory
 ├── widgets/        # brand_buttons, product_card, section_header, quantity_selector, color_swatch, size_chip, brand_logo, loading_placeholders
-└── utils/          # currency (id_ID Rupiah), env (base URL)
+└── utils/          # currency (id_ID Rupiah), env (base URL), hex_color
+assets/effects/     # effect DeepAR, satu file per produk hijab
+ar_assets/          # model 3D katalog, tidak ikut dibundel
+test/               # tes Coba Warna
 ```
+
+Sisi Android dari Coba Warna ada di `TryOnPlugin.kt` dan `TryOnSession.kt`, di folder yang sama dengan `MainActivity.kt`.
 
 ## Menjalankan
 
@@ -40,6 +46,14 @@ flutter pub get
 flutter run                     # memakai server production https://ansthelabel.my.id
 flutter build apk --release     # APK di build/app/outputs/flutter-apk/app-release.apk
 ```
+
+APK itu berukuran sekitar 120 MB karena memuat pustaka DeepAR untuk semua jenis prosesor. Untuk dibagikan langsung, buat satu APK per jenis prosesor. `app-arm64-v8a-release.apk` (sekitar 60 MB) cocok untuk hampir semua ponsel sekarang, `app-armeabi-v7a-release.apk` untuk ponsel lama 32-bit:
+
+```bash
+flutter build apk --release --split-per-abi
+```
+
+Untuk Play Store pakai `flutter build appbundle --release`. Play Store sendiri yang mengirim bagian yang cocok ke tiap ponsel.
 
 APK rilis saat ini masih ditandatangani dengan kunci debug: cukup untuk uji coba, belum untuk Play Store.
 
@@ -62,6 +76,47 @@ flutter run --dart-define=API_BASE_URL=http://localhost:8000
 - `provider` (state), `shared_preferences` (persist cart & customer info)
 - `http` (REST), `http_parser` (multipart), `image_picker` (bukti bayar)
 - `cached_network_image` (foto produk), `google_fonts` (Montserrat), `intl` (format Rupiah)
+- Android: DeepAR SDK dan CameraX (Coba Warna), diatur di `android/app/build.gradle.kts`
+
+## Coba Warna (DeepAR)
+
+Di halaman produk hijab ada tombol **Coba Warna**. Kamera depan terbuka, hijab produk itu terpasang di wajah pelanggan, dan warnanya berganti begitu warna lain dipilih. **Pilih Warna Ini** membawa pilihannya kembali ke halaman produk.
+
+Fitur ini memakai [DeepAR](https://www.deepar.ai), SDK berbayar dengan kuota gratis. Tanpa kunci lisensi aplikasi tetap berjalan seperti biasa, hanya tombolnya tidak muncul.
+
+### Memasang kunci lisensi
+
+1. Buat akun di [developer.deepar.ai](https://developer.deepar.ai), lalu **Projects → New Project**.
+2. Di proyek itu pilih **+ ADD APP → Android App**, isi App ID `id.my.ansthelabel.ansthelabel`, lalu **Copy SDK Key**.
+3. Salin contoh berkasnya dan isi kuncinya di baris `licenseKey=`:
+
+   ```bash
+   cp android/deepar.properties.example android/deepar.properties
+   ```
+
+4. Build ulang aplikasinya, hot reload saja tidak cukup.
+
+`android/deepar.properties` sengaja tidak ikut ke GitHub: repo ini publik dan kuncinya rahasia. Simpan salinannya di tempat aman, karena setiap komputer yang membuat APK memerlukannya.
+
+Paket gratis ditujukan untuk uji coba: sampai 10 pengguna aktif per bulan, dengan watermark DeepAR di gambarnya. Paket berbayar mulai dari $25 per bulan untuk 1.000 pengguna, lihat [halaman harga DeepAR](https://docs.deepar.ai/deepar-sdk/pricing).
+
+### Sebelum rilis ke Play Store
+
+Di formulir **Keamanan data**, isi sesuai cara kerja DeepAR: gambar kamera diproses di ponsel dan tidak dikirim ke mana pun, tetapi DeepAR mencatat App ID, resolusi layar, versi Android, sebuah nomor acak, dan tanggal akses untuk menghitung jumlah pengguna ([penjelasan DeepAR](https://docs.deepar.ai/deepar-sdk/specification/info-collection)).
+
+### Menambah warna atau produk
+
+- **Warna baru** tidak perlu apa-apa di aplikasi. Warna diambil dari `kode_hex` di database. Warna yang nyaris hitam ditampilkan sedikit lebih terang (`#1C1C1C`) supaya lipatan kainnya terlihat.
+- **Produk hijab baru** memerlukan satu effect dari [DeepAR Studio](https://docs.deepar.ai/deepar-studio/getting-started/install) (gratis, Windows dan Mac), disimpan sebagai `assets/effects/hijab_<id produk, dua angka>.deepar`. Di dalamnya node kain harus bernama `Hijab_<id produk, dua angka>` dan memakai shader **Unlit Texture Color**, karena aplikasi mengganti parameter `u_color` di node itu. Paling mudah mulai dari effect yang sudah ada: buka lewat **File → Import Effect**.
+- Produk 11, 12, 15, dan 16 di foto katalog dimasukkan ke dalam kerah. DeepAR hanya mengikuti kepala, bukan baju, jadi di kamera keempatnya memakai bentuk produk 1, 3, 3, dan 14 yang menutup leher.
+
+### Kalau ada masalah
+
+| Gejala | Penyebab |
+| --- | --- |
+| Tombol tidak muncul | Kunci belum diisi (saat `flutter run`, ini tercetak di log), produknya belum punya effect, atau warnanya belum punya `kode_hex`. |
+| "Licence check failed" | Kunci salah, atau App ID di DeepAR bukan `id.my.ansthelabel.ansthelabel`. |
+| Warna tidak berubah | Nama node atau shader di effect tidak sesuai dengan ketentuan di atas. |
 
 ## Catatan
 

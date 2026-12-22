@@ -7,6 +7,7 @@ import '../models/product_detail.dart';
 import '../providers/cart_provider.dart';
 import '../services/api_client.dart';
 import '../services/product_service.dart';
+import '../services/try_on_service.dart';
 import '../theme/app_colors.dart';
 import '../utils/currency.dart';
 import '../widgets/brand_buttons.dart';
@@ -15,6 +16,7 @@ import '../widgets/loading_placeholders.dart';
 import '../widgets/quantity_selector.dart';
 import '../widgets/size_chip.dart';
 import 'cart_screen.dart';
+import 'try_on_screen.dart';
 
 class ProductDetailScreen extends StatefulWidget {
   final int productId;
@@ -35,6 +37,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   int _quantity = 1;
   ProductColor? _selectedColor;
   ProductSize? _selectedSize;
+  bool _canTryOn = false;
 
   @override
   void initState() {
@@ -66,6 +69,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
             product.colors.length == 1 ? product.colors.first : null;
         _selectedSize = product.sizes.length == 1 ? product.sizes.first : null;
       });
+      _checkTryOn(product);
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -73,6 +77,22 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         _loading = false;
       });
     }
+  }
+
+  Future<void> _checkTryOn(ProductDetail product) async {
+    final available = await const TryOnService().isAvailable(product);
+    if (mounted) setState(() => _canTryOn = available);
+  }
+
+  Future<void> _openTryOn(ProductDetail product) async {
+    final color = await Navigator.push<ProductColor>(
+      context,
+      MaterialPageRoute(
+        builder: (_) =>
+            TryOnScreen(product: product, initialColor: _selectedColor),
+      ),
+    );
+    if (color != null && mounted) setState(() => _selectedColor = color);
   }
 
   /// Adds the current selection to the cart. With [checkoutNext] the cart
@@ -220,6 +240,16 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                           )
                           .toList(),
                     ),
+                    if (_canTryOn) ...[
+                      const SizedBox(height: 14),
+                      OutlineBrandButton(
+                        label: 'Coba Warna',
+                        icon: Icons.face_retouching_natural,
+                        expand: true,
+                        height: 46,
+                        onPressed: () => _openTryOn(product),
+                      ),
+                    ],
                     const SizedBox(height: 18),
                   ],
                   if (product.sizes.isNotEmpty) ...[

@@ -12,3 +12,6 @@ GeneratedPluginRegistrant.java
 key.properties
 **/*.keystore
 **/*.jks
+
+# DeepAR licence key, see deepar.properties.example.
+deepar.properties

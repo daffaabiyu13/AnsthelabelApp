@@ -1,0 +1,4 @@
+# Kunci lisensi DeepAR untuk fitur "Coba Warna".
+# Salin file ini menjadi deepar.properties di folder yang sama, lalu isi kuncinya.
+# deepar.properties tidak ikut ke GitHub karena kuncinya rahasia.
+licenseKey=
