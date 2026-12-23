@@ -6,6 +6,7 @@ import ai.deepar.ar.DeepAR
 import ai.deepar.ar.DeepARImageFormat
 import android.app.Activity
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.media.Image
 import android.os.Handler
 import android.os.Looper
@@ -24,6 +25,8 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleOwner
 import io.flutter.view.TextureRegistry
 import java.nio.ByteBuffer
+import kotlin.math.abs
+import kotlin.math.pow
 
 /**
  * One visit to the try-on screen: front camera frames go into DeepAR, which draws them with the
@@ -36,6 +39,7 @@ class TryOnSession(
     private val activity: Activity,
     private val texture: TextureRegistry.SurfaceProducer,
     private val effect: String,
+    private val roomLight: String,
     private val node: String,
     private var color: List<Double>,
     private val send: (event: String, argument: Any?) -> Unit,
@@ -55,6 +59,10 @@ class TryOnSession(
     private val buffers = arrayOfNulls<ByteBuffer>(3)
     private var bufferIndex = 0
 
+    /** How bright the room is, 1 for normal, and the last value DeepAR was told. */
+    private var brightness = 0f
+    private var shownBrightness = 0f
+
     fun open() = EngineSlot.request(this)
 
     /** Called by [EngineSlot] once the engine of the previous session is gone. */
@@ -65,6 +73,7 @@ class TryOnSession(
             // Not the application context: DeepAR shows licence problems in a dialog.
             deepAr = DeepAR(activity).apply {
                 setLicenseKey(BuildConfig.DEEPAR_LICENSE_KEY)
+                setAntialiasingLevel(4)
                 initialize(activity, this@TryOnSession)
             }
             render()
@@ -176,8 +185,10 @@ class TryOnSession(
         analysis.targetRotation = ContextCompat.getDisplayOrDefault(activity).rotation
         val engine = deepAr
         if (engine == null || !initialized || closed) return
+        val frame = copyNv21(image)
+        followRoom(frame, image.width, image.height)
         engine.receiveFrame(
-            copyNv21(image),
+            frame,
             image.width,
             image.height,
             image.imageInfo.rotationDegrees,
@@ -228,8 +239,38 @@ class TryOnSession(
     /** Works only once the effect is loaded, so [effectSwitched] calls it for the first colour. */
     private fun applyColor() {
         if (!effectLoaded) return
-        val (r, g, b) = color.map { it.toFloat() }
-        deepAr?.changeParameterVec4(node, "MeshRenderer", "u_color", r, g, b, 1f)
+        val (r, g, b) = color.map(::toCloth)
+        deepAr?.changeParameterVec4(node, "MeshRenderer", "u_diffuse", r, g, b, 1f)
+    }
+
+    /**
+     * What to tell DeepAR to see [value], one channel of a catalogue colour: without gamma, and a
+     * little less, because the light that shines off the cloth is added to it.
+     */
+    private fun toCloth(value: Double): Float {
+        val linear = if (value <= 0.04045) value / 12.92 else ((value + 0.055) / 1.055).pow(2.4)
+        return ((linear - SHINE) / (1 - SHINE)).coerceAtLeast(0.0).toFloat()
+    }
+
+    /**
+     * Dims the cloth along with the camera picture, or it would glow in a dark room. Less than the
+     * picture itself, because the customer still has to recognise the colour.
+     */
+    private fun followRoom(frame: ByteBuffer, width: Int, height: Int) {
+        var sum = 0L
+        var count = 0
+        for (y in 0 until height step 16) {
+            for (x in 0 until width step 16) {
+                sum += frame.get(y * width + x).toInt() and 0xFF
+                count++
+            }
+        }
+        val target = (sum.toFloat() / count / NORMAL_PIXEL).pow(0.6f).coerceIn(0.6f, 1.08f)
+        // Slowly, the camera itself also takes a moment to get used to new light.
+        brightness = if (brightness == 0f) target else brightness + (target - brightness) * 0.06f
+        if (!effectLoaded || abs(brightness - shownBrightness) < 0.01f) return
+        shownBrightness = brightness
+        deepAr?.setEnvironmentMapIntensity(ROOM_LIGHT * brightness)
     }
 
     private fun fail(code: String, cause: Throwable?) {
@@ -242,6 +283,9 @@ class TryOnSession(
         main.removeCallbacks(giveUp)
         if (closed) return releaseSoon()
         try {
+            // The soft light the hijabs were made for. DeepAR's own is much too dark for cloth.
+            val light = activity.assets.open(roomLight).use(BitmapFactory::decodeStream)
+            deepAr?.setEnvironmentMap(light)
             activity.assets.open(effect).use { deepAr?.switchEffect("hijab", it) }
         } catch (e: Exception) {
             fail("engine", e)
@@ -290,6 +334,15 @@ class TryOnSession(
         const val STARTUP_TIMEOUT_MS = 8000L
         const val LICENCE_CHECK_MS = 3000L
         const val SHUTDOWN_TIMEOUT_MS = 2000L
+
+        /** Strength of [roomLight] that shows a colour as it is in the catalogue. */
+        const val ROOM_LIGHT = 2.6f
+
+        /** Part of that light that shines off the cloth in white, whatever its colour. */
+        const val SHINE = 0.03
+
+        /** Average pixel (0 to 255) of the front camera in a normally lit room. */
+        const val NORMAL_PIXEL = 115f
 
         val CAMERA_SIZE: ResolutionSelector = ResolutionSelector.Builder()
             .setAspectRatioStrategy(AspectRatioStrategy.RATIO_16_9_FALLBACK_AUTO_STRATEGY)

@@ -28,6 +28,7 @@ class TryOnScreen extends StatefulWidget {
 class _TryOnScreenState extends State<TryOnScreen> with WidgetsBindingObserver {
   static const _service = TryOnService();
   static const _startLimit = Duration(seconds: 20);
+  static const _hairTipTime = Duration(seconds: 6);
 
   /// Drawing sharper than this only costs battery.
   static const _maxTextureWidth = 1080.0;
@@ -40,9 +41,11 @@ class _TryOnScreenState extends State<TryOnScreen> with WidgetsBindingObserver {
 
   _Stage _stage = _Stage.starting;
   bool _faceVisible = false;
+  bool _hairTipDone = false;
   int? _texture;
   Size _viewSize = Size.zero;
   Timer? _startTimer;
+  Timer? _hairTipTimer;
   Animation<double>? _transition;
 
   @override
@@ -72,6 +75,7 @@ class _TryOnScreenState extends State<TryOnScreen> with WidgetsBindingObserver {
   void dispose() {
     _transition?.removeStatusListener(_onTransition);
     _startTimer?.cancel();
+    _hairTipTimer?.cancel();
     _service.stop();
     SystemChrome.setPreferredOrientations([]);
     WidgetsBinding.instance.removeObserver(this);
@@ -118,10 +122,18 @@ class _TryOnScreenState extends State<TryOnScreen> with WidgetsBindingObserver {
         _startTimer?.cancel();
         setState(() => _stage = _Stage.running);
       },
-      onFaceVisible: (visible) => setState(() => _faceVisible = visible),
+      onFaceVisible: _onFaceVisible,
       onError: _fail,
     );
     if (mounted) setState(() => _texture = texture);
+  }
+
+  void _onFaceVisible(bool visible) {
+    setState(() => _faceVisible = visible);
+    if (visible) {
+      _hairTipTimer ??=
+          Timer(_hairTipTime, () => setState(() => _hairTipDone = true));
+    }
   }
 
   void _fail(TryOnError error) {
@@ -273,7 +285,7 @@ class _TryOnScreenState extends State<TryOnScreen> with WidgetsBindingObserver {
       child: Align(
         alignment: Alignment.topCenter,
         child: AnimatedOpacity(
-          opacity: _faceVisible ? 0 : 1,
+          opacity: _faceVisible && _hairTipDone ? 0 : 1,
           duration: const Duration(milliseconds: 300),
           child: Container(
             margin: const EdgeInsets.only(top: 14),
@@ -282,9 +294,12 @@ class _TryOnScreenState extends State<TryOnScreen> with WidgetsBindingObserver {
               color: Colors.black54,
               borderRadius: BorderRadius.circular(AppRadius.pill),
             ),
-            child: const Text(
-              'Arahkan wajah ke kamera',
-              style: TextStyle(fontSize: 12, color: Colors.white),
+            child: Text(
+              _faceVisible
+                  // The hijab can't cover loose hair next to it.
+                  ? 'Ikat rambut panjang supaya hijab terlihat rapi'
+                  : 'Arahkan wajah ke kamera',
+              style: const TextStyle(fontSize: 12, color: Colors.white),
             ),
           ),
         ),

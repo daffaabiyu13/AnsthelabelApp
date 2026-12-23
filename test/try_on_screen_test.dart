@@ -42,12 +42,14 @@ void main() {
     await tester.pump();
   }
 
-  double hintOpacity(WidgetTester tester) => tester
+  double hintOpacity(WidgetTester tester, String text) => tester
       .widget<AnimatedOpacity>(find.ancestor(
-        of: find.text('Arahkan wajah ke kamera'),
+        of: find.text(text),
         matching: find.byType(AnimatedOpacity),
       ))
       .opacity;
+  const faceHint = 'Arahkan wajah ke kamera';
+  const hairTip = 'Ikat rambut panjang supaya hijab terlihat rapi';
 
   testWidgets('shows the camera, changes colour and returns the choice',
       (tester) async {
@@ -61,11 +63,21 @@ void main() {
     await android.send('ready');
     await tester.pump();
     expect(find.text('Menyiapkan kamera...'), findsNothing);
-    expect(hintOpacity(tester), 1);
+    expect(hintOpacity(tester, faceHint), 1);
 
     await android.send('face', true);
     await tester.pump();
-    expect(hintOpacity(tester), 0);
+    expect(hintOpacity(tester, hairTip), 1);
+    await tester.pump(const Duration(seconds: 6));
+    expect(hintOpacity(tester, hairTip), 0);
+
+    // From then on only the hint that matters.
+    await android.send('face', false);
+    await tester.pump();
+    expect(hintOpacity(tester, faceHint), 1);
+    await android.send('face', true);
+    await tester.pump();
+    expect(hintOpacity(tester, hairTip), 0);
 
     // The colour without a code is left out.
     expect(find.byType(ColorSwatchButton), findsNWidgets(2));

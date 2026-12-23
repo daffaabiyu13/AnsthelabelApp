@@ -69,8 +69,4 @@ void main() {
     expect(color[1], closeTo(0xB7 / 255, 1e-6));
     expect(color[2], closeTo(0x6B / 255, 1e-6));
   });
-
-  test('keeps the folds visible in black', () async {
-    expect(await startedColor(black), everyElement(closeTo(0x1C / 255, 1e-6)));
-  });
 }

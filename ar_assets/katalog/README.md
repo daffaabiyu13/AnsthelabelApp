@@ -52,7 +52,8 @@ Kolom Dasar menunjukkan sumber bentuknya:
 Tekstur dasar berwarna putih dengan bayangan lipatan, jadi satu model cukup untuk semua warna:
 kalikan `kode_hex` ke warna dasar material. Motif ikut berubah dalam nada yang sama.
 
-- Hitam murni (`#000000`) menghilangkan lipatan. Pakai sekitar `#1C1C1C` di AR.
+- Hitam murni (`#000000`) menghilangkan lipatan di file `.glb`. Pakai sekitar `#1C1C1C`. Effect DeepAR tidak
+  memerlukan ini, karena kainnya tetap memantulkan cahaya.
 - `kode_hex` di database perlu dicocokkan dengan kain asli. Contohnya Cokelat Tua `#A52A2A` tampil merah bata.
 
 ## Hijab di DeepAR Studio
@@ -61,23 +62,30 @@ Effect yang dipakai aplikasi ada di `assets/effects/`, satu file per produk. Isi
 
 | Node | Isi |
 |---|---|
-| `Kepala_Occluder` | Kepala tak terlihat, menutup sisi belakang hijab. Shader Unlit Color, Color Write dan Alpha Write mati |
-| `Jendela_Occluder` | Bidang tak terlihat di depan wajah supaya kain tidak menutup dahi, pipi, dan dagu. Material sama |
-| `Hijab_01` dan seterusnya | Kainnya. Shader Unlit Texture Color dengan tekstur `warna`, culling mati |
+| `Wajah_Occluder` | Permukaan wajah tak terlihat supaya kain di belakangnya tidak menutup dahi, pipi, dan dagu. Shader Unlit Color, Color Write dan Alpha Write mati |
+| `Bayangan_Kiri`, `Bayangan_Kanan` | Bayangan lembut hijab di dahi, pipi, dan dagu. Shader Unlit Texture Color, blend mode alpha. Saat kepala menoleh, skrip `gerak.js` memudarkan bayangan di pipi yang menjauh dari kamera |
+| `Rangka` | Lima tulang dari kepala sampai badan. Saat kepala menoleh, skrip `gerak.js` menahan bagian bawah hijab di bahu, lalu sedikit memperbesar dan menggeser hijabnya supaya pipi tetap tertutup |
+| `Badan_Occluder` | Leher dan bahu tak terlihat, menutup sisi belakang hijab. Material sama dengan `Wajah_Occluder` |
+| `Hijab_01` dan seterusnya | Kainnya, dengan lapisan teduh di balik tepi wajah dan dagu supaya tidak ada celah saat menoleh. Shader PBR glTF, culling mati |
 
-Kainnya sedikit berbeda dari `.glb` di folder ini: tepi wajahnya disesuaikan dengan pelacakan DeepAR, sisi dan
-puncaknya lebih tebal supaya rambut tertutup, dan celah di lipatan leher nomor 3 ditutup.
+Kainnya punya tiga tekstur: `motif` (motif atau variasi warna benang, abu-abu supaya bisa diwarnai), `serat`
+(serat dan kerutan halus, sesuai jenis kainnya), dan `bayang` (bayangan lipatan dan jahitan tepi).
+
+Bentuknya lebih halus daripada `.glb` di folder ini, sampai 25 ribu segitiga, dan tepi wajahnya disesuaikan dengan
+pelacakan DeepAR.
 
 DeepAR hanya mengikuti kepala, bukan baju. Karena itu produk 11, 12, 15, dan 16, yang di katalog dimasukkan ke dalam
 kerah, di dalam effect memakai bentuk nomor 1, 3, 3, dan 14 yang menutup leher.
 
 Membuat effect untuk produk baru:
 
-1. Impor `kepala_occluder.glb` dan hijabnya langsung di bawah node Root, yang mengikuti kepala. Atur material seperti tabel di atas.
-2. Beri nama node kainnya `Hijab_<id produk, dua angka>`. Studio menamainya menurut nama file, jadi harus diganti.
-3. Ekspor ke `assets/effects/hijab_<id produk, dua angka>.deepar`.
+1. Buka effect yang bentuknya paling mirip lewat **File → Import Effect**.
+2. Ganti tekstur `motif` kalau motifnya lain. Tekstur ini berulang setiap 40 cm (kain polos: 12 cm).
+3. Beri nama node kainnya `Hijab_<id produk, dua angka>`.
+4. Ekspor ke `assets/effects/hijab_<id produk, dua angka>.deepar`.
 
-Aplikasi mengganti warna lewat component `MeshRenderer`, parameter `u_color`.
+Aplikasi mengganti warna lewat component `MeshRenderer`, parameter `u_diffuse`, dalam nilai linear (bukan sRGB). Cahayanya
+`assets/effects/room_light.png`, gambar ruangan 360 derajat buatan sendiri, dengan kekuatan 2,6.
 
 ## Pakaian di Lens Studio
 
@@ -92,7 +100,8 @@ DeepAR hanya melacak wajah, jadi pakaian memakai Lens Studio dan Camera Kit.
 ## Yang sudah dan belum diuji
 
 Sudah: format glTF, ukuran, occluder tidak menembus kain, wajah tidak tertutup kain, dan pakaian tidak menembus
-tubuh acuan A-Pose dari Snap. Ke-14 effect hijab juga sudah dilihat di pratinjau DeepAR Studio dengan video contohnya.
+tubuh acuan A-Pose dari Snap. Ke-14 effect hijab juga sudah dilihat di mesin DeepAR (pratinjau Studio) pada manekin
+yang menoleh dan mengangguk.
 Belum: hijab di kamera ponsel (perlu kunci lisensi DeepAR) dan pakaian di Lens Studio.
 
 Kepala occluder dan manekin di penampil dibuat dari Human Base Meshes milik Blender (CC0). Tidak ada mesh milik DeepAR

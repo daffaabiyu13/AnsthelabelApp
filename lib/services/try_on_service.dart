@@ -99,13 +99,8 @@ class TryOnService {
         'height': size.height.round(),
       };
 
-  /// The folds are drawn by darkening the colour, so pure black would lose
-  /// them. Anything darker than this shows as a very dark grey instead.
-  static const _darkest = 0x1C / 0xFF;
-
   static List<double> _rgb(ProductColor color) {
     final c = parseHexColor(color.hex)!;
-    final tooDark = c.r < _darkest && c.g < _darkest && c.b < _darkest;
-    return tooDark ? [_darkest, _darkest, _darkest] : [c.r, c.g, c.b];
+    return [c.r, c.g, c.b];
   }
 }

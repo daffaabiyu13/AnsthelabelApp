@@ -47,7 +47,7 @@ flutter run                     # memakai server production https://ansthelabel.
 flutter build apk --release     # APK di build/app/outputs/flutter-apk/app-release.apk
 ```
 
-APK itu berukuran sekitar 120 MB karena memuat pustaka DeepAR untuk semua jenis prosesor. Untuk dibagikan langsung, buat satu APK per jenis prosesor. `app-arm64-v8a-release.apk` (sekitar 60 MB) cocok untuk hampir semua ponsel sekarang, `app-armeabi-v7a-release.apk` untuk ponsel lama 32-bit:
+APK itu berukuran sekitar 130 MB karena memuat pustaka DeepAR untuk semua jenis prosesor. Untuk dibagikan langsung, buat satu APK per jenis prosesor. `app-arm64-v8a-release.apk` (sekitar 65 MB) cocok untuk hampir semua ponsel sekarang, `app-armeabi-v7a-release.apk` untuk ponsel lama 32-bit:
 
 ```bash
 flutter build apk --release --split-per-abi
@@ -106,8 +106,8 @@ Di formulir **Keamanan data**, isi sesuai cara kerja DeepAR: gambar kamera dipro
 
 ### Menambah warna atau produk
 
-- **Warna baru** tidak perlu apa-apa di aplikasi. Warna diambil dari `kode_hex` di database. Warna yang nyaris hitam ditampilkan sedikit lebih terang (`#1C1C1C`) supaya lipatan kainnya terlihat.
-- **Produk hijab baru** memerlukan satu effect dari [DeepAR Studio](https://docs.deepar.ai/deepar-studio/getting-started/install) (gratis, Windows dan Mac), disimpan sebagai `assets/effects/hijab_<id produk, dua angka>.deepar`. Di dalamnya node kain harus bernama `Hijab_<id produk, dua angka>` dan memakai shader **Unlit Texture Color**, karena aplikasi mengganti parameter `u_color` di node itu. Paling mudah mulai dari effect yang sudah ada: buka lewat **File → Import Effect**.
+- **Warna baru** tidak perlu apa-apa di aplikasi. Warna diambil dari `kode_hex` di database.
+- **Produk hijab baru** memerlukan satu effect dari [DeepAR Studio](https://docs.deepar.ai/deepar-studio/getting-started/install) (gratis, Windows dan Mac), disimpan sebagai `assets/effects/hijab_<id produk, dua angka>.deepar`. Di dalamnya node kain harus bernama `Hijab_<id produk, dua angka>` dan memakai shader **PBR glTF**, karena aplikasi mengganti parameter `u_diffuse` di node itu. Cahaya untuk kainnya diambil dari `assets/effects/room_light.png`, bukan dari effect. Paling mudah mulai dari effect yang sudah ada: buka lewat **File → Import Effect**.
 - Produk 11, 12, 15, dan 16 di foto katalog dimasukkan ke dalam kerah. DeepAR hanya mengikuti kepala, bukan baju, jadi di kamera keempatnya memakai bentuk produk 1, 3, 3, dan 14 yang menutup leher.
 
 ### Kalau ada masalah
@@ -117,6 +117,7 @@ Di formulir **Keamanan data**, isi sesuai cara kerja DeepAR: gambar kamera dipro
 | Tombol tidak muncul | Kunci belum diisi (saat `flutter run`, ini tercetak di log), produknya belum punya effect, atau warnanya belum punya `kode_hex`. |
 | "Licence check failed" | Kunci salah, atau App ID di DeepAR bukan `id.my.ansthelabel.ansthelabel`. |
 | Warna tidak berubah | Nama node atau shader di effect tidak sesuai dengan ketentuan di atas. |
+| Hijab terlalu terang atau gelap dibanding wajah | Sesuaikan `ROOM_LIGHT` (kekuatan cahaya) atau `NORMAL_PIXEL` (terang kamera yang dianggap normal) di `TryOnSession.kt`. |
 
 ## Catatan
 

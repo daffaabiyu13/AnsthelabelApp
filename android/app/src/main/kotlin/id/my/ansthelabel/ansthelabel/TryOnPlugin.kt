@@ -106,6 +106,7 @@ class TryOnPlugin :
             activity = activity,
             texture = texture,
             effect = flutter.flutterAssets.getAssetFilePathByName(call.argument<String>("effect")!!),
+            roomLight = flutter.flutterAssets.getAssetFilePathByName(ROOM_LIGHT),
             node = call.argument<String>("node")!!,
             color = call.argument<List<Double>>("color")!!,
             send = channel::invokeMethod,
@@ -158,5 +159,6 @@ class TryOnPlugin :
 
     private companion object {
         const val CAMERA_REQUEST = 4021
+        const val ROOM_LIGHT = "assets/effects/room_light.png"
     }
 }
