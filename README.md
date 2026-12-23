@@ -107,8 +107,8 @@ Di formulir **Keamanan data**, isi sesuai cara kerja DeepAR: gambar kamera dipro
 ### Menambah warna atau produk
 
 - **Warna baru** tidak perlu apa-apa di aplikasi. Warna diambil dari `kode_hex` di database.
-- **Produk hijab baru** memerlukan satu effect dari [DeepAR Studio](https://docs.deepar.ai/deepar-studio/getting-started/install) (gratis, Windows dan Mac), disimpan sebagai `assets/effects/hijab_<id produk, dua angka>.deepar`. Di dalamnya node kain harus bernama `Hijab_<id produk, dua angka>` dan memakai shader **PBR glTF**, karena aplikasi mengganti parameter `u_diffuse` di node itu. Cahaya untuk kainnya diambil dari `assets/effects/room_light.png`, bukan dari effect. Paling mudah mulai dari effect yang sudah ada: buka lewat **File → Import Effect**.
-- Produk 11, 12, 15, dan 16 di foto katalog dimasukkan ke dalam kerah. DeepAR hanya mengikuti kepala, bukan baju, jadi di kamera keempatnya memakai bentuk produk 1, 3, 3, dan 14 yang menutup leher.
+- **Produk hijab baru** memerlukan satu effect dari [DeepAR Studio](https://docs.deepar.ai/deepar-studio/getting-started/install) (gratis, Windows dan Mac), disimpan sebagai `assets/effects/hijab_<id produk, dua angka>.deepar`. Di dalamnya node kain harus bernama `Hijab_<id produk, dua angka>` dan memakai shader **PBR glTF**, karena aplikasi mengganti parameter `u_diffuse` di node itu. Cahaya untuk kainnya diambil dari `assets/effects/room_light.png`, bukan dari effect. Gambar itu hanya boleh berisi hitam dan putih murni ([alasannya](ar_assets/katalog/README.md#hijab-di-deepar-studio)). Paling mudah mulai dari effect yang sudah ada: buka lewat **File → Import Effect**.
+- Produk 11, 12, 15, dan 16 di foto katalog dimasukkan ke dalam kerah. DeepAR hanya mengikuti kepala, bukan baju, jadi di kamera keempatnya memakai bentuk yang menutup leher, seperti produk 1, 3, 3, dan 14.
 
 ### Kalau ada masalah
 

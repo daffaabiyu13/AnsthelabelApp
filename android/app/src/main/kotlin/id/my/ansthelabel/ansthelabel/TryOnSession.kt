@@ -254,13 +254,14 @@ class TryOnSession(
 
     /**
      * Dims the cloth along with the camera picture, or it would glow in a dark room. Less than the
-     * picture itself, because the customer still has to recognise the colour.
+     * picture itself, because the customer still has to recognise the colour. Only the middle
+     * counts, where the face is: a bright window behind it says nothing about the light on it.
      */
     private fun followRoom(frame: ByteBuffer, width: Int, height: Int) {
         var sum = 0L
         var count = 0
-        for (y in 0 until height step 16) {
-            for (x in 0 until width step 16) {
+        for (y in height / 4 until height * 3 / 4 step 8) {
+            for (x in width / 4 until width * 3 / 4 step 8) {
                 sum += frame.get(y * width + x).toInt() and 0xFF
                 count++
             }
@@ -284,6 +285,7 @@ class TryOnSession(
         if (closed) return releaseSoon()
         try {
             // The soft light the hijabs were made for. DeepAR's own is much too dark for cloth.
+            // Only black and white: DeepAR takes grey here for much more light than it stands for.
             val light = activity.assets.open(roomLight).use(BitmapFactory::decodeStream)
             deepAr?.setEnvironmentMap(light)
             activity.assets.open(effect).use { deepAr?.switchEffect("hijab", it) }
@@ -341,8 +343,8 @@ class TryOnSession(
         /** Part of that light that shines off the cloth in white, whatever its colour. */
         const val SHINE = 0.03
 
-        /** Average pixel (0 to 255) of the front camera in a normally lit room. */
-        const val NORMAL_PIXEL = 115f
+        /** Average pixel (0 to 255) in the middle of the picture in a normally lit room. */
+        const val NORMAL_PIXEL = 110f
 
         val CAMERA_SIZE: ResolutionSelector = ResolutionSelector.Builder()
             .setAspectRatioStrategy(AspectRatioStrategy.RATIO_16_9_FALLBACK_AUTO_STRATEGY)

@@ -65,17 +65,19 @@ Effect yang dipakai aplikasi ada di `assets/effects/`, satu file per produk. Isi
 | `Wajah_Occluder` | Permukaan wajah tak terlihat supaya kain di belakangnya tidak menutup dahi, pipi, dan dagu. Shader Unlit Color, Color Write dan Alpha Write mati |
 | `Bayangan_Kiri`, `Bayangan_Kanan` | Bayangan lembut hijab di dahi, pipi, dan dagu. Shader Unlit Texture Color, blend mode alpha. Saat kepala menoleh, skrip `gerak.js` memudarkan bayangan di pipi yang menjauh dari kamera |
 | `Rangka` | Lima tulang dari kepala sampai badan. Saat kepala menoleh, skrip `gerak.js` menahan bagian bawah hijab di bahu, lalu sedikit memperbesar dan menggeser hijabnya supaya pipi tetap tertutup |
-| `Badan_Occluder` | Leher dan bahu tak terlihat, menutup sisi belakang hijab. Material sama dengan `Wajah_Occluder` |
+| `Badan_Occluder` | Leher, badan, dan lengan tak terlihat, menutup sisi belakang hijab. Material sama dengan `Wajah_Occluder` |
 | `Hijab_01` dan seterusnya | Kainnya, dengan lapisan teduh di balik tepi wajah dan dagu supaya tidak ada celah saat menoleh. Shader PBR glTF, culling mati |
 
 Kainnya punya tiga tekstur: `motif` (motif atau variasi warna benang, abu-abu supaya bisa diwarnai), `serat`
 (serat dan kerutan halus, sesuai jenis kainnya), dan `bayang` (bayangan lipatan dan jahitan tepi).
 
 Bentuknya lebih halus daripada `.glb` di folder ini, sampai 25 ribu segitiga, dan tepi wajahnya disesuaikan dengan
-pelacakan DeepAR.
+pelacakan DeepAR. Bagian kepalanya sekitar 1 cm lebih lebar supaya ada ruang untuk rambut. Lipatan nomor 2, 3, 4, 12, 15,
+dan 17 dibuat ulang: kainnya jatuh di atas baju longgar dan terkumpul di jepitan, tidak menempel di dada.
 
 DeepAR hanya mengikuti kepala, bukan baju. Karena itu produk 11, 12, 15, dan 16, yang di katalog dimasukkan ke dalam
-kerah, di dalam effect memakai bentuk nomor 1, 3, 3, dan 14 yang menutup leher.
+kerah, di dalam effect memakai bentuk yang menutup leher: nomor 11 seperti nomor 1, nomor 12 dan 15 mirip nomor 3,
+dan nomor 16 seperti nomor 14.
 
 Membuat effect untuk produk baru:
 
@@ -85,7 +87,10 @@ Membuat effect untuk produk baru:
 4. Ekspor ke `assets/effects/hijab_<id produk, dua angka>.deepar`.
 
 Aplikasi mengganti warna lewat component `MeshRenderer`, parameter `u_diffuse`, dalam nilai linear (bukan sRGB). Cahayanya
-`assets/effects/room_light.png`, gambar ruangan 360 derajat buatan sendiri, dengan kekuatan 2,6.
+`assets/effects/room_light.png`, gambar ruangan 360 derajat buatan sendiri, dengan kekuatan 2,6. Terang tiap arah
+ditentukan oleh besar titik putihnya, bukan oleh warna abu-abu. Pakai hanya hitam dan putih murni di gambar ini: DeepAR
+di Android menganggap abu-abu jauh lebih terang daripada pratinjau Studio, sehingga kain tampak menyala dan lipatannya
+hilang.
 
 ## Pakaian di Lens Studio
 
@@ -101,8 +106,9 @@ DeepAR hanya melacak wajah, jadi pakaian memakai Lens Studio dan Camera Kit.
 
 Sudah: format glTF, ukuran, occluder tidak menembus kain, wajah tidak tertutup kain, dan pakaian tidak menembus
 tubuh acuan A-Pose dari Snap. Ke-14 effect hijab juga sudah dilihat di mesin DeepAR (pratinjau Studio) pada manekin
-yang menoleh dan mengangguk.
-Belum: hijab di kamera ponsel (perlu kunci lisensi DeepAR) dan pakaian di Lens Studio.
+yang menoleh dan mengangguk. Versi sebelumnya sudah dicoba di ponsel (produk 3); dari situ cahaya dan lipatannya
+diperbaiki.
+Belum: versi terakhir ini di ponsel dan pakaian di Lens Studio.
 
 Kepala occluder dan manekin di penampil dibuat dari Human Base Meshes milik Blender (CC0). Tidak ada mesh milik DeepAR
 atau Snap di folder ini.
