@@ -106,6 +106,7 @@ class TryOnPlugin :
             activity = activity,
             texture = texture,
             effect = flutter.flutterAssets.getAssetFilePathByName(call.argument<String>("effect")!!),
+            hairCover = flutter.flutterAssets.getAssetFilePathByName(HAIR_COVER),
             roomLight = flutter.flutterAssets.getAssetFilePathByName(ROOM_LIGHT),
             node = call.argument<String>("node")!!,
             color = call.argument<List<Double>>("color")!!,
@@ -159,6 +160,7 @@ class TryOnPlugin :
 
     private companion object {
         const val CAMERA_REQUEST = 4021
+        const val HAIR_COVER = "assets/effects/hair_cover.deepar"
         const val ROOM_LIGHT = "assets/effects/room_light.png"
     }
 }

@@ -69,11 +69,14 @@ Effect yang dipakai aplikasi ada di `assets/effects/`, satu file per produk. Isi
 | `Hijab_01` dan seterusnya | Kainnya, dengan lapisan teduh di balik tepi wajah dan dagu supaya tidak ada celah saat menoleh. Shader PBR glTF, culling mati |
 
 Kainnya punya tiga tekstur: `motif` (motif atau variasi warna benang, abu-abu supaya bisa diwarnai), `serat`
-(serat dan kerutan halus, sesuai jenis kainnya), dan `bayang` (bayangan lipatan dan jahitan tepi).
+(serat dan kerutan halus, sesuai jenis kainnya), dan `bayang` (bayangan lipatan dan jahitan tepi). `motif` dan `serat`
+memakai koordinat tekstur kedua (`a_texcoord1`), yang mengikuti panjang kain di kepala. Karena itu motifnya tidak melar
+di dahi dan tidak memipih di pipi. Motif nomor 4 digeser supaya bagian polosnya jatuh di dahi.
 
-Bentuknya lebih halus daripada `.glb` di folder ini, sampai 25 ribu segitiga, dan tepi wajahnya disesuaikan dengan
-pelacakan DeepAR. Bagian kepalanya sekitar 1 cm lebih lebar supaya ada ruang untuk rambut. Lipatan nomor 2, 3, 4, 12, 15,
-dan 17 dibuat ulang: kainnya jatuh di atas baju longgar dan terkumpul di jepitan, tidak menempel di dada.
+Bentuknya lebih halus daripada `.glb` di folder ini, sampai 28 ribu segitiga, dan tepi wajahnya disesuaikan dengan
+pelacakan DeepAR. Bagian kepalanya sekitar 1 cm lebih lebar supaya ada ruang untuk rambut. Lipatan dari pipi ke atas dan
+belakang kepala meniru foto produk toko, sedangkan dahinya halus. Lipatan nomor 2, 3, 4, 12, 15, dan 17 di dada dibuat
+ulang: kainnya jatuh di atas baju longgar dan terkumpul di jepitan, tidak menempel.
 
 DeepAR hanya mengikuti kepala, bukan baju. Karena itu produk 11, 12, 15, dan 16, yang di katalog dimasukkan ke dalam
 kerah, di dalam effect memakai bentuk yang menutup leher: nomor 11 seperti nomor 1, nomor 12 dan 15 mirip nomor 3,
@@ -92,6 +95,19 @@ ditentukan oleh besar titik putihnya, bukan oleh warna abu-abu. Pakai hanya hita
 di Android menganggap abu-abu jauh lebih terang daripada pratinjau Studio, sehingga kain tampak menyala dan lipatannya
 hilang.
 
+### Penutup rambut
+
+`assets/effects/hair_cover.deepar` berjalan bersama effect hijab, di slot `hair`, dan dimuat setelah hijabnya tampil.
+Isinya empat pass gambar kecil dan satu bidang di sekitar kepala, semuanya dengan shader buatan sendiri:
+
+1. Warna latar yang jauh dari kepala dikumpulkan dan diburamkan.
+2. Bagian di samping dan di atas hijab yang jauh lebih gelap daripada latar itu, atau warnanya sangat berbeda, dianggap
+   rambut kalau tersambung sampai ke tepi hijab.
+3. Bagian itu dicat dengan warna latar. Hijab dan wajah tidak disentuh.
+
+DeepAR punya pengenal rambut, tetapi hanya untuk iOS. Pengenal orangnya jalan di Android, tetapi terlalu berat untuk
+ponsel murah. Kelemahan cara ini: latar yang ramai tepat di samping hijab menjadi sedikit buram.
+
 ## Pakaian di Lens Studio
 
 DeepAR hanya melacak wajah, jadi pakaian memakai Lens Studio dan Camera Kit.
@@ -106,9 +122,9 @@ DeepAR hanya melacak wajah, jadi pakaian memakai Lens Studio dan Camera Kit.
 
 Sudah: format glTF, ukuran, occluder tidak menembus kain, wajah tidak tertutup kain, dan pakaian tidak menembus
 tubuh acuan A-Pose dari Snap. Ke-14 effect hijab juga sudah dilihat di mesin DeepAR (pratinjau Studio) pada manekin
-yang menoleh dan mengangguk. Versi sebelumnya sudah dicoba di ponsel (produk 3); dari situ cahaya dan lipatannya
-diperbaiki.
-Belum: versi terakhir ini di ponsel dan pakaian di Lens Studio.
+yang menoleh, dan penutup rambutnya pada manekin berambut panjang. Versi sebelumnya sudah dicoba di ponsel (produk 3
+dan 4); dari situ cahaya, lipatan, motif, dan rambut di luar hijab diperbaiki.
+Belum: versi terakhir ini di ponsel, termasuk kelancaran penutup rambut di ponsel murah, dan pakaian di Lens Studio.
 
 Kepala occluder dan manekin di penampil dibuat dari Human Base Meshes milik Blender (CC0). Tidak ada mesh milik DeepAR
 atau Snap di folder ini.

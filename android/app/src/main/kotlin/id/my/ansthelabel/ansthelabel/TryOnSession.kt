@@ -39,6 +39,7 @@ class TryOnSession(
     private val activity: Activity,
     private val texture: TextureRegistry.SurfaceProducer,
     private val effect: String,
+    private val hairCover: String,
     private val roomLight: String,
     private val node: String,
     private var color: List<Double>,
@@ -199,6 +200,19 @@ class TryOnSession(
         if (effectLoaded && !ready) {
             ready = true
             send("ready", null)
+            coverHair()
+        }
+    }
+
+    /**
+     * Paints the background over hair that sticks out of the hijab. Comes last because the hijab
+     * works without it too: DeepAR's errors no longer end the session once it is [ready].
+     */
+    private fun coverHair() {
+        try {
+            activity.assets.open(hairCover).use { deepAr?.switchEffect("hair", it) }
+        } catch (e: Exception) {
+            Log.w(TAG, "No hair cover", e)
         }
     }
 

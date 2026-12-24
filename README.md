@@ -30,7 +30,7 @@ lib/
 ├── screens/        # Home, Collection, ProductDetail, TryOn, Cart, Checkout, OrderSuccess, TransactionDetail, TransactionHistory
 ├── widgets/        # brand_buttons, product_card, section_header, quantity_selector, color_swatch, size_chip, brand_logo, loading_placeholders
 └── utils/          # currency (id_ID Rupiah), env (base URL), hex_color
-assets/effects/     # effect DeepAR, satu file per produk hijab
+assets/effects/     # effect DeepAR: satu file per produk hijab, penutup rambut, dan gambar cahaya ruangan
 ar_assets/          # model 3D katalog, tidak ikut dibundel
 test/               # tes Coba Warna
 ```
@@ -117,6 +117,8 @@ Di formulir **Keamanan data**, isi sesuai cara kerja DeepAR: gambar kamera dipro
 | Tombol tidak muncul | Kunci belum diisi (saat `flutter run`, ini tercetak di log), produknya belum punya effect, atau warnanya belum punya `kode_hex`. |
 | "Licence check failed" | Kunci salah, atau App ID di DeepAR bukan `id.my.ansthelabel.ansthelabel`. |
 | Warna tidak berubah | Nama node atau shader di effect tidak sesuai dengan ketentuan di atas. |
+| Rambut masih terlihat di luar hijab | Rambut dicat dengan warna latar di sekitarnya oleh effect kedua, `hair_cover.deepar`. Rambut yang warnanya mirip latar atau jauh dari tepi hijab bisa lolos. Paling rapi di depan dinding polos. |
+| Latar di samping hijab tampak buram, atau gambarnya tersendat di ponsel lama | Efek samping penutup rambut itu. Untuk mematikannya, hapus panggilan `coverHair()` di fungsi `onFrame`, `TryOnSession.kt`. |
 | Hijab terlalu terang atau gelap dibanding wajah | Sesuaikan `ROOM_LIGHT` (kekuatan cahaya) atau `NORMAL_PIXEL` (terang kamera yang dianggap normal) di `TryOnSession.kt`. |
 
 ## Catatan

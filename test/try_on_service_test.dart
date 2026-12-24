@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:ansthelabel/models/product_detail.dart';
 import 'package:ansthelabel/services/try_on_service.dart';
 import 'package:ansthelabel/utils/hex_color.dart';
-import 'package:flutter/painting.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fake_try_on.dart';
@@ -47,6 +47,20 @@ void main() {
         p['jenis'] == 'hijab',
         reason: p['nama'] as String,
       );
+    }
+  });
+
+  test('has the files that Android opens by name', () async {
+    final plugin = File('android/app/src/main/kotlin/id/my/ansthelabel/'
+            'ansthelabel/TryOnPlugin.kt')
+        .readAsStringSync();
+    final names = RegExp('"(assets/effects/[^"]+)"')
+        .allMatches(plugin)
+        .map((match) => match[1]!);
+    expect(names, hasLength(2));
+    for (final name in names) {
+      final file = await rootBundle.load(name);
+      expect(file.lengthInBytes, isPositive, reason: name);
     }
   });
 
